@@ -8,6 +8,9 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (Updater.Apply(args)) return;
+        // said once, so not again after "Restart"
+        if (args.Length > 1 && args[^2] == "--updated") { App.Updated = args[^1]; args = args[..^2]; }
         App.Args = args;
         var home = Options.Parse(args).Home;
         if ((OneInstance.Current = OneInstance.Claim(home ?? Settings.DefaultDir)) == null) return; // the running one comes to the front

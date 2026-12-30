@@ -57,6 +57,7 @@ public static class SettingsView
             // there must be a click that brings the window back
             if (v && s.S.TrayClick != "show" && s.S.TrayDouble != "show" && s.S.TrayMiddle != "show") s.S.TrayClick = "show";
         });
+        yield return Switch(s, "Check for updates", "At start and once a day, on GitHub. A new version puts a button next to the settings button.", s.S.CheckUpdates, v => { s.S.CheckUpdates = v; if (v) _ = s.Updates?.Check(); });
         yield return Row("Page at start", null, Drop(s, "Page at start", AppState.Pages.FirstOrDefault(p => p.Key == s.S.StartPage)?.Name ?? "Last opened",
             AppState.Pages.Select(p => (p.Name, "", s.S.StartPage == p.Key, (Action)(() => { s.S.StartPage = p.Key; s.S.Save(); }))).Prepend(("Last opened", "", s.S.StartPage == "last", () => { s.S.StartPage = "last"; s.S.Save(); }))));
         yield return Head("Tray icon");

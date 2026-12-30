@@ -14,12 +14,16 @@
     <RootNamespace>Vinyl</RootNamespace>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- 64-bit Windows only: leaves out the files for other systems and the 32-bit LibVLC. Uses the .NET 8 installed on the computer. -->
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- 64-bit Windows, or 32-bit with "-r win-x86". Leaves out the files for other systems. Uses the .NET 8 installed on the computer. -->
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <RuntimeIdentifiers>win-x64;win-x86</RuntimeIdentifiers>
+    <IntermediateOutputPath Condition="'$(RuntimeIdentifier)' == 'win-x86'">obj\x86\$(Configuration)\</IntermediateOutputPath>
     <SelfContained>false</SelfContained>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-    <VlcWindowsX64Enabled>true</VlcWindowsX64Enabled>
+    <VlcWindowsX64Enabled>false</VlcWindowsX64Enabled>
+    <VlcWindowsX64Enabled Condition="'$(RuntimeIdentifier)' == 'win-x64'">true</VlcWindowsX64Enabled>
     <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
+    <VlcWindowsX86Enabled Condition="'$(RuntimeIdentifier)' == 'win-x86'">true</VlcWindowsX86Enabled>
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />

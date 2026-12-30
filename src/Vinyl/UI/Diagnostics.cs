@@ -24,7 +24,7 @@ public static class Diagnostics
         L("Version", asm.GetName().Version);
         L("Build", asm.ManifestModule.ModuleVersionId);
         L("Avalonia", typeof(Window).Assembly.GetName().Version);
-        L("System", RuntimeInformation.OSDescription + " " + RuntimeInformation.OSArchitecture);
+        L("System", RuntimeInformation.OSDescription + " " + RuntimeInformation.OSArchitecture + ", Vinyl " + RuntimeInformation.ProcessArchitecture);
         L(".NET", RuntimeInformation.FrameworkDescription);
         L("Processor threads", Environment.ProcessorCount);
         L("Memory of the computer, MB", GC.GetGCMemoryInfo().TotalAvailableMemoryBytes >> 20);

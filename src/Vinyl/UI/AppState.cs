@@ -65,6 +65,8 @@ public sealed class AppState
     public bool Scanning;
     public bool Mini;
     public bool MiniArt = true;
+    /// <summary>Null where Vinyl can't update itself.</summary>
+    public UpdateService? Updates;
     public List<Track>? FavHold;
     int favHoldVisit = -1;
     public int Visit { get; private set; }

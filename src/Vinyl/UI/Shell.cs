@@ -87,7 +87,7 @@ public static class Shell
 
         // search sits in the middle of the window when there is room, else between the two groups
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 14, Height = AppState.TitleH, Background = Brushes.Transparent };
-        var right = Ui.Row(8, gear, buttons);
+        var right = Ui.Row(8, s.Updates is { Shown: true } u ? Ui.Row(2, u.Button(), gear) : gear, buttons);
         right.VerticalAlignment = VerticalAlignment.Stretch;
         field.MaxWidth = 460; field.VerticalAlignment = VerticalAlignment.Center; field.HorizontalAlignment = HorizontalAlignment.Stretch;
         left.VerticalAlignment = VerticalAlignment.Center;
