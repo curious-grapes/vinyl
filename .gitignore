@@ -1,0 +1,8 @@
+bin/
+obj/
+dist/
+shots/
+.vs/
+*.user
+__pycache__/
+testdata/

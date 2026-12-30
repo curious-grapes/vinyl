@@ -1,0 +1,81 @@
+# Every push and pull request: build and test on Windows.
+# A push to main with a new number in src/Vinyl/Version.props also makes a release with the zip, once everything has passed.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.info.outputs.version }}
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Version and release text
+        id: info
+        shell: pwsh
+        run: |
+          $v = python -I tools/release_info.py notes.md
+          if ($LASTEXITCODE) { exit 1 }
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Tests
+        shell: pwsh
+        env:
+          VINYL_AOUT: adummy # these computers have no sound card
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          if ($LASTEXITCODE) { exit 1 }
+          python -I tools/run_tests.py --jobs 3 --keep
+      - name: Build the program
+        shell: pwsh
+        run: dotnet build src/Vinyl -c Release -o out/Vinyl
+      - name: Start it once
+        shell: pwsh
+        run: ./tools/smoke.ps1 -Exe out/Vinyl/Vinyl.exe
+      - name: Pack
+        shell: pwsh
+        run: Compress-Archive out/Vinyl "Vinyl-${{ steps.info.outputs.version }}-win-x64.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vinyl
+          path: |
+            Vinyl-*.zip
+            notes.md
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to make the release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: vinyl
+      - name: Release a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.build.outputs.version }}
+        run: |
+          tags=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          if grep -qxF "$TAG" <<< "$tags"; then echo "$TAG is already released"; exit 0; fi
+          gh release create "$TAG" Vinyl-*.zip --target "$GITHUB_SHA" --title "Vinyl ${TAG#v}" --notes-file notes.md

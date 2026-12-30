@@ -1,0 +1,19 @@
+* text=auto eol=lf
+*.m3u8 binary
+*.flac binary
+*.wav binary
+*.mp3 binary
+*.m4a binary
+*.mka binary
+*.aac binary
+*.aif binary
+*.aiff binary
+*.ape binary
+*.ogg binary
+*.oga binary
+*.opus binary
+*.wma binary
+*.wv binary
+*.jpg binary
+*.png binary
+*.ico binary

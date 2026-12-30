@@ -1,0 +1,20 @@
+<Project>
+  <!-- The parts of LibVLC that Vinyl ships. The package has about 300 plugins, mostly for video, subtitles, discs and streaming.
+       A new file type may need more: take the list below out, play the file with LibVLC's "-vv" option and look for 'using ... module "x"'.
+       FormatTests plays a sample of every file type with exactly these files. -->
+  <ItemGroup>
+    <!-- read files, and the buffer in front of them -->
+    <VlcPlugin Include="access\filesystem;stream_filter\cache_read;stream_filter\cache_block;stream_filter\prefetch;stream_filter\record;stream_filter\skiptags;keystore\memory_keystore;logger\console_logger" />
+    <!-- file types; APE and WavPack are opened by codec\avcodec -->
+    <VlcPlugin Include="demux\aiff;demux\asf;demux\au;demux\caf;demux\es;demux\flacsys;demux\mkv;demux\mp4;demux\ogg;demux\wav" />
+    <VlcPlugin Include="packetizer\packetizer_copy;packetizer\packetizer_dts;packetizer\packetizer_flac;packetizer\packetizer_mlp;packetizer\packetizer_mpeg4audio;packetizer\packetizer_mpegaudio" />
+    <!-- decoders -->
+    <VlcPlugin Include="codec\adpcm;codec\araw;codec\avcodec;codec\dmo;codec\flac;codec\g711;codec\lpcm;codec\mft;codec\mpg123;codec\opus;codec\speex;codec\vorbis" />
+    <!-- equalizer, volume, channels and sample rates -->
+    <VlcPlugin Include="audio_filter\audio_format;audio_filter\equalizer;audio_filter\gain;audio_filter\remap;audio_filter\scaletempo;audio_filter\simple_channel_mixer;audio_filter\speex_resampler;audio_filter\trivial_channel_mixer;audio_filter\ugly_resampler;audio_mixer\float_mixer;audio_mixer\integer_mixer" />
+    <!-- to the speakers -->
+    <VlcPlugin Include="audio_output\adummy;audio_output\directsound;audio_output\mmdevice;audio_output\wasapi;audio_output\waveout" />
+    <VlcWindowsX64IncludeFiles Include="libvlc.dll;libvlccore.dll" />
+    <VlcWindowsX64IncludeFiles Include="@(VlcPlugin->'plugins\%(RelativeDir)lib%(Filename)_plugin.dll')" />
+  </ItemGroup>
+</Project>
