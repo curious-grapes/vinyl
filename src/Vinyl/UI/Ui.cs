@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -211,7 +212,7 @@ public static class Ui
     public static Button Btn(Control content, Action? click, string? bg = null, double radius = 8, Thickness? pad = null, string? fg = null, string? cls = null, string? tip = null)
     {
         var b = new Button { Content = content, Theme = Flat, CornerRadius = new CornerRadius(radius), Padding = pad ?? new Thickness(0) };
-        if (bg != null) b.Background = B(bg);
+        if (bg != null) { b.Background = B(bg); b.Classes.Add("filled"); }
         if (fg != null) b.Foreground = B(fg);
         else if (C.IsLight) b.Foreground = B(C.Text);
         if (cls != null) foreach (var c in cls.Split(' ', StringSplitOptions.RemoveEmptyEntries)) b.Classes.Add(c);
@@ -398,18 +399,21 @@ public static class Ui
         t.Setters.Add(new Setter(Button.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
         t.Setters.Add(new Setter(Button.VerticalContentAlignmentProperty, VerticalAlignment.Center));
         t.Setters.Add(new Setter(Button.FocusAdornerProperty, null));
-        t.Setters.Add(new Setter(Button.TemplateProperty, new FuncControlTemplate<Button>((b, _) => new ContentPresenter
+        t.Setters.Add(new Setter(Button.TemplateProperty, new FuncControlTemplate<Button>((b, _) =>
         {
-            Name = "PART_ContentPresenter",
-            [!ContentPresenter.ContentProperty] = b[!Button.ContentProperty],
-            [!ContentPresenter.BackgroundProperty] = b[!Button.BackgroundProperty],
-            [!ContentPresenter.BorderBrushProperty] = b[!Button.BorderBrushProperty],
-            [!ContentPresenter.BorderThicknessProperty] = b[!Button.BorderThicknessProperty],
-            [!ContentPresenter.CornerRadiusProperty] = b[!Button.CornerRadiusProperty],
-            [!ContentPresenter.PaddingProperty] = b[!Button.PaddingProperty],
-            [!ContentPresenter.ForegroundProperty] = b[!Button.ForegroundProperty],
-            [!ContentPresenter.HorizontalContentAlignmentProperty] = b[!Button.HorizontalContentAlignmentProperty],
-            [!ContentPresenter.VerticalContentAlignmentProperty] = b[!Button.VerticalContentAlignmentProperty],
+            // bound with the priority of a template: a plain binding would win over the colours of HoverStyles
+            var p = new ContentPresenter { Name = "PART_ContentPresenter" };
+            void Same(AvaloniaProperty to, AvaloniaProperty from) => p.Bind(to, b.GetObservable(from), BindingPriority.Template);
+            Same(ContentPresenter.ContentProperty, Button.ContentProperty);
+            Same(ContentPresenter.BackgroundProperty, Button.BackgroundProperty);
+            Same(ContentPresenter.BorderBrushProperty, Button.BorderBrushProperty);
+            Same(ContentPresenter.BorderThicknessProperty, Button.BorderThicknessProperty);
+            Same(ContentPresenter.CornerRadiusProperty, Button.CornerRadiusProperty);
+            Same(ContentPresenter.PaddingProperty, Button.PaddingProperty);
+            Same(ContentPresenter.ForegroundProperty, Button.ForegroundProperty);
+            Same(ContentPresenter.HorizontalContentAlignmentProperty, Button.HorizontalContentAlignmentProperty);
+            Same(ContentPresenter.VerticalContentAlignmentProperty, Button.VerticalContentAlignmentProperty);
+            return p;
         })));
         return t;
     }
@@ -439,6 +443,9 @@ public static class Ui
         s.Add(Sty(x => Part(x!.OfType<Button>().Class("nv").Class(":pointerover")), (ContentPresenter.BackgroundProperty, B(C.Hover))));
         s.Add(Sty(x => Part(x!.OfType<Button>().Class("heart").Class(":pointerover")), (ContentPresenter.BackgroundProperty, B(C.Ghost))));
         using (C.AlwaysDark()) s.Add(Sty(x => Part(x!.OfType<Button>().Class("ghost").Class("dk").Class(":pointerover")), (ContentPresenter.BackgroundProperty, B(C.Ghost)), (ContentPresenter.ForegroundProperty, B(C.Strong))));
+        // on a button that is grey already the usual hover can't be seen
+        s.Add(Sty(x => Part(x!.OfType<Button>().Class("ghost").Class("filled").Class(":pointerover")), (ContentPresenter.BackgroundProperty, B(C.Track))));
+        using (C.AlwaysDark()) s.Add(Sty(x => Part(x!.OfType<Button>().Class("ghost").Class("filled").Class("dk").Class(":pointerover")), (ContentPresenter.BackgroundProperty, B(C.Track))));
         s.Add(Sty(x => Part(x!.OfType<Button>().Class("primary").Class(":pointerover")), (ContentPresenter.BackgroundProperty, AccentHoverBrush)));
         s.Add(Sty(x => Part(x!.OfType<Button>().Class("winclose").Class(":pointerover")), (ContentPresenter.BackgroundProperty, B("#C42B1C")), (ContentPresenter.ForegroundProperty, Brushes.White)));
         s.Add(Sty(x => Part(x!.OfType<Button>().Class("mi").Class(":focus-visible")), (ContentPresenter.BackgroundProperty, B(C.Ghost))));

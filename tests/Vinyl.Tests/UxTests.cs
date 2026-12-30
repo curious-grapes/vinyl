@@ -345,6 +345,32 @@ public class UxTests
 
     // ------------------------------------------------------------ media keys, look
 
+    /// <summary>Buttons change colour under the mouse: the window's own, grey ones, the accent one and the sidebar.</summary>
+    [AvaloniaTheory, InlineData("dark"), InlineData("light")]
+    public void ButtonsReactToTheMouse(string theme)
+    {
+        var (s, win) = Open();
+        try
+        {
+            s.SetTheme(theme); s.Touch(); H.Pump();
+            (string Back, string Text) Look(Button b)
+            {
+                var p = b.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First();
+                return (p.Background + "", p.Foreground + "");
+            }
+            foreach (var name in new[] { "Minimize window", "Maximize window", "Close window", "Settings", "Albums", "Pause", "Shuffle In Rainbows" })
+            {
+                var b = win.GetVisualDescendants().OfType<Button>().First(x => NameOf(x) == name);
+                win.MouseMove(new Point(1, win.Height - 1), RawInputModifiers.None); H.Pump(); var before = Look(b);
+                win.MouseMove(b.TranslatePoint(new Point(b.Bounds.Width / 2, b.Bounds.Height / 2), win)!.Value, RawInputModifiers.None); H.Pump(); var over = Look(b);
+                Assert.True(before.Back != over.Back, name + " looks the same under the mouse");
+                if (name == "Close window") Assert.Equal("#ffc42b1c", over.Back);
+                win.MouseMove(new Point(1, win.Height - 1), RawInputModifiers.None); H.Pump(); Assert.Equal(before, Look(b));
+            }
+        }
+        finally { ThemeService.Apply("dark"); win.Close(); }
+    }
+
     /// <summary>The line in a Windows media flyout moves the song, playing or paused. tools/media_check.ps1 does it through Windows itself.</summary>
     [AvaloniaFact]
     public void MediaFlyoutLineMovesTheSong()

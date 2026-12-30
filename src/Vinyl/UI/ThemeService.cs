@@ -8,12 +8,14 @@ namespace Vinyl.UI;
 public static class ThemeService
 {
     static Styles? hover;
+    static Application? owner; // tests start a new application for each test
 
     public static void Apply(string theme)
     {
         var app = Application.Current;
         var light = theme == "light";
-        if (light == C.IsLight && hover != null || app == null) return;
+        if (app == null || light == C.IsLight && hover != null && owner == app) return;
+        if (owner != app) { owner = app; hover = null; }
         C.IsLight = light; C.Hovered();
         app.RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark;
         if (hover != null) app.Styles.Remove(hover);
