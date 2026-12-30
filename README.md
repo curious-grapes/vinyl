@@ -20,6 +20,7 @@ Browse your music by folder, album or song on Windows. Flip through covers in Co
 </div>
 
 <p align="center">
+  <a href="https://vinyl.curious-grapes.one/">Website</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
@@ -137,6 +138,7 @@ dotnet run --project src/Vinyl -- --library testdata/Music --home testdata/home 
 | --- | --- |
 | `src/Vinyl/Core` | Library, player, sound, tags and settings |
 | `src/Vinyl/UI` | Windows, pages and Windows integration |
+| `docs` | The website, and the pictures of this page |
 | `tests` | Tests, and `Shots`, which draws every page to `shots/app` |
 | `installer` | The Inno Setup script |
 | `tools` | Test runner, test music, packing, start and update checks, release text |
@@ -145,7 +147,7 @@ dotnet run --project src/Vinyl -- --library testdata/Music --home testdata/home 
 
 **Where your data goes:** settings and history are in `%APPDATA%\Vinyl`, for the portable version too, and stay when you uninstall Vinyl. Favourites, play counts and equalizer settings are in `.vinyl` inside your music folder, so they move along when you sync it.
 
-**Making a release:** put a new number in `src/Vinyl/Version.props` and push to `main`. When all tests pass, GitHub makes the release, and every Vinyl offers it as an update. Keep the names of the setups and zips: the update looks for them. If there is a `CHANGELOG.md` with a part called `## <number>`, that part becomes the text of the release.
+**Making a release:** put a new number in `src/Vinyl/Version.props` and push to `main`. When all tests pass, GitHub makes the release, and every Vinyl offers it as an update. Keep the names of the setups and zips: the update looks for them. If there is a `CHANGELOG.md` with a part called `## <number>`, that part becomes the text of the release. The website lists it under Changes by itself.
 
 ## Made with
 

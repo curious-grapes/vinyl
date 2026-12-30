@@ -1,0 +1,97 @@
+/* The colours are those of the logo. */
+:root {
+  --night: #1D130D; --wood: #2B1D14; --edge: #4A3323; --copper: #C07A3C; --label: #F6C98A; --text: #F7EBDD; --soft: #CDB7A2;
+  font: 17px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--text); background: var(--night); color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 24px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; overflow-x: clip; }
+img, svg { display: block; max-width: 100%; height: auto; }
+.wrap { width: min(1200px, 100% - 48px); margin-inline: auto; }
+h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 5.6vw, 4.5rem); font-weight: 700; letter-spacing: -.035em; max-width: 19ch; }
+h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; letter-spacing: -.025em; }
+h3 { font-size: 1.5rem; font-weight: 650; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--label); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--label); outline-offset: 3px; border-radius: 4px; }
+.small { font-size: .9rem; color: var(--soft); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 9; background: var(--night); padding: 8px 14px; }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; padding-block: 20px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 1.15rem; color: var(--text); text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+nav a { color: var(--soft); text-decoration: none; padding-block: 6px; }
+nav a:hover { color: var(--text); text-decoration: underline; }
+
+.button { display: inline-block; background: var(--label); color: var(--wood); font-weight: 650; text-decoration: none; padding: 13px 24px; border-radius: 8px; white-space: nowrap; }
+.button:hover { background: #FFDCA8; }
+
+.hero { padding-block: clamp(28px, 4vw, 48px) 0; }
+.intro { display: grid; grid-template-columns: minmax(0, 46ch) auto; justify-content: space-between; align-items: end; gap: 28px 48px; margin-top: 28px; }
+.intro > p { font-size: 1.2rem; color: var(--soft); }
+.intro .small { margin-top: 12px; }
+.intro .small + .small { margin-top: 2px; }
+
+/* the screenshot is the sleeve, the record comes out of it */
+.sleeve { position: relative; margin-top: clamp(36px, 4vw, 48px); }
+.shot { border-radius: 10px; box-shadow: 0 0 0 1px #ffffff14, 0 24px 60px -12px #000000b0; }
+.sleeve .shot { position: relative; width: 80%; }
+.disc { position: absolute; top: 3%; right: 0; height: 94%; width: auto; animation: out 1.1s .25s cubic-bezier(.2, .8, .2, 1) backwards; }
+.label { transform-origin: 200px 200px; animation: turn 9s linear infinite; }
+@keyframes out { from { transform: translateX(-38%); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+#look, #changes { padding-block: clamp(72px, 10vw, 128px); }
+.viewer { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 40px; margin-top: 36px; }
+.tabs { display: flex; flex-direction: column; align-items: stretch; }
+.tabs button { font: inherit; font-size: 1.1rem; text-align: left; color: var(--soft); background: none; border: 0; border-bottom: 1px solid var(--edge); padding: 13px 0; cursor: pointer; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected=true] { color: var(--label); font-weight: 650; border-bottom-color: var(--label); }
+figure { margin: 0; }
+figure + figure { margin-top: 56px; }
+.tabbed figure + figure { margin-top: 0; }
+figcaption { margin-top: 20px; max-width: 62ch; color: var(--soft); font-size: 1.05rem; }
+html:not(.js) .tabs { display: none; }
+html:not(.js) .viewer { display: block; }
+
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 40px; margin: clamp(56px, 7vw, 88px) 0 0; }
+.facts dt { font-weight: 650; font-size: 1.15rem; }
+.facts dd { margin: 6px 0 0; color: var(--soft); }
+
+.download { background: var(--label); color: var(--wood); padding-block: clamp(56px, 8vw, 96px); }
+.download h2 + p { margin-top: 12px; font-size: 1.15rem; }
+.download a:not(.button) { color: inherit; }
+.download :focus-visible { outline-color: var(--wood); }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; }
+.kinds > div { border-top: 2px solid var(--wood); padding-top: 20px; }
+.kinds p { margin: 8px 0 22px; }
+.download .button { background: var(--wood); color: var(--label); margin: 0 8px 8px 0; }
+.download .button:hover { background: #46301F; }
+.download .quiet { background: none; color: var(--wood); box-shadow: inset 0 0 0 2px var(--wood); }
+.download .quiet:hover { background: #2B1D141f; }
+.notes { margin: 36px 0 0; padding-left: 1.1em; max-width: 72ch; }
+.notes li + li { margin-top: 8px; }
+
+#versions { margin: 36px 0 28px; }
+article { display: grid; grid-template-columns: 190px minmax(0, 62ch); gap: 4px 40px; padding-block: 26px; border-top: 1px solid var(--edge); }
+article time { grid-column: 1; color: var(--soft); font-size: .9rem; }
+article > div { grid-column: 2; grid-row: 1 / span 3; }
+article ul { margin: 0; padding-left: 1.1em; }
+article li + li, article p + * , article ul + * { margin-top: 8px; }
+article h4 { margin: 0 0 4px; font-size: 1rem; }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-block: 28px 40px; border-top: 1px solid var(--edge); color: var(--soft); font-size: .9rem; }
+footer a:not(:last-child) { margin-right: 20px; }
+
+@media (max-width: 820px) {
+  .intro, .viewer, .facts, .kinds, article { grid-template-columns: minmax(0, 1fr); }
+  .viewer { gap: 24px; }
+  .tabs { flex-direction: row; flex-wrap: wrap; gap: 0 22px; }
+  .tabs button { padding: 9px 0; border-bottom: 2px solid transparent; }
+  article > div { grid-column: 1; grid-row: auto; margin-top: 10px; }
+}
+@media (max-width: 480px) { .wrap { width: calc(100% - 36px); } nav { gap: 0 18px; } }
+@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } .disc, .label { animation: none; } }

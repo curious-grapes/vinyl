@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinyl, a music player for your local music library</title>
+<meta name="description" content="Browse your music by folder, album or song on Windows. Cover Flow, a tag editor and an equalizer, without an account.">
+<meta name="theme-color" content="#1D130D">
+<link rel="icon" href="logo.png">
+<link rel="canonical" href="https://vinyl.curious-grapes.one/">
+<meta property="og:title" content="Vinyl">
+<meta property="og:description" content="A music player for your local music library.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vinyl.curious-grapes.one/">
+<meta property="og:image" content="https://vinyl.curious-grapes.one/screenshots/cover-flow.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="wrap top">
+  <a class="brand" href="#main"><img src="logo.png" alt="" width="32" height="32">Vinyl</a>
+  <nav aria-label="Page">
+    <a href="#look">Look inside</a>
+    <a href="#download">Download</a>
+    <a href="#changes">Changes</a>
+    <a href="https://github.com/curious-grapes/vinyl">GitHub</a>
+    <a href="https://curious-grapes.one">My website</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <h1>A music player for your local music library.</h1>
+      <div class="intro">
+        <p>Folders, albums, playlists and Cover Flow for the music files on your PC.</p>
+        <div>
+          <a class="button" id="get" href="https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x64.exe">Download for Windows</a>
+          <p class="small" id="fits" hidden></p>
+          <p class="small">Version <span data-version>1.5.0</span> for Windows 10 and 11. <a href="#download">All downloads</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="wrap sleeve">
+      <svg class="disc" viewBox="0 0 400 400" aria-hidden="true">
+        <circle cx="200" cy="200" r="199" fill="#7A4A26"/>
+        <g fill="none" stroke="#2B1D14" stroke-opacity=".3"><circle cx="200" cy="200" r="190"/><circle cx="200" cy="200" r="181"/><circle cx="200" cy="200" r="172"/><circle cx="200" cy="200" r="163"/><circle cx="200" cy="200" r="154"/><circle cx="200" cy="200" r="145"/></g>
+        <circle cx="200" cy="200" r="138" fill="#C07A3C"/>
+        <g fill="none" stroke="#2B1D14" stroke-opacity=".22"><circle cx="200" cy="200" r="129"/><circle cx="200" cy="200" r="120"/><circle cx="200" cy="200" r="111"/><circle cx="200" cy="200" r="102"/></g>
+        <path fill="#F6C98A" fill-opacity=".28" d="M200 200 284 19.700A199 199 0 0 1 363 86.300ZM200 200 116 380.300A199 199 0 0 1 37 313.700Z"/>
+        <circle cx="200" cy="200" r="80" fill="#F6C98A"/>
+        <g class="label">
+          <path id="ring" fill="none" d="M200 146a54 54 0 1 1-.1 0"/>
+          <text fill="#2B1D14" font-size="19" font-weight="700" letter-spacing="1.200"><textPath href="#ring" textLength="332">Vinyl · side A · Vinyl · side B ·</textPath></text>
+        </g>
+        <circle cx="200" cy="200" r="15" fill="#1D130D"/>
+      </svg>
+      <img class="shot" src="img/cover-flow.webp" width="1440" height="900" alt="Vinyl showing albums in Cover Flow, with the songs that play next on the right">
+    </div>
+  </section>
+
+  <section class="wrap" id="look">
+    <h2>Look inside</h2>
+    <div class="viewer">
+      <div class="tabs" role="tablist" aria-label="Screenshots">
+        <button role="tab" id="t1" aria-controls="p1">Folders</button>
+        <button role="tab" id="t2" aria-controls="p2">Albums</button>
+        <button role="tab" id="t3" aria-controls="p3">Playlists</button>
+        <button role="tab" id="t4" aria-controls="p4">Tag editor</button>
+        <button role="tab" id="t5" aria-controls="p5">Equalizer</button>
+        <button role="tab" id="t6" aria-controls="p6">Light theme</button>
+        <button role="tab" id="t7" aria-controls="p7">Mini player</button>
+      </div>
+      <div class="panels">
+        <figure role="tabpanel" id="p1" aria-labelledby="t1"><img class="shot" src="img/folders.webp" width="1440" height="900" alt="Artists, albums and songs side by side in three columns"><figcaption>Your folders stay the way you made them. Go through them in columns or as a tree, and tell Vinyl which ones are artists and which are playlists.</figcaption></figure>
+        <figure role="tabpanel" id="p2" aria-labelledby="t2"><img class="shot" loading="lazy" src="img/albums.webp" width="1440" height="900" alt="A wall of album covers with one album opened"><figcaption>Every album as a cover. Open one in place to see its songs, or switch to Cover Flow and flip through them.</figcaption></figure>
+        <figure role="tabpanel" id="p3" aria-labelledby="t3"><img class="shot" loading="lazy" src="img/playlist.webp" width="1440" height="900" alt="A folder shown as a playlist"><figcaption>A playlist is a folder too. Songs you add from elsewhere are linked in a normal .m3u8 file, so nothing is copied.</figcaption></figure>
+        <figure role="tabpanel" id="p4" aria-labelledby="t4"><img class="shot" loading="lazy" src="img/tag-editor.webp" width="1440" height="900" alt="The tag editor with suggested titles and artists"><figcaption>Vinyl suggests titles, artists and albums from file names and the rest of your library. You decide what is saved. It can rename files too, with Undo.</figcaption></figure>
+        <figure role="tabpanel" id="p5" aria-labelledby="t5"><img class="shot" loading="lazy" src="img/equalizer.webp" width="1440" height="900" alt="The equalizer with ten sliders"><figcaption>Ten bands, and a setting of its own for each output device. Plug in your headphones and their sound comes back.</figcaption></figure>
+        <figure role="tabpanel" id="p6" aria-labelledby="t6"><img class="shot" loading="lazy" src="img/light.webp" width="1440" height="900" alt="Vinyl in its light theme"><figcaption>Dark or light, with the colours of the cover or without them.</figcaption></figure>
+        <figure role="tabpanel" id="p7" aria-labelledby="t7" class="mini"><img class="shot" loading="lazy" src="img/mini.webp" width="360" height="360" alt="The mini player: a cover with the playback buttons"><figcaption>A small window for when you do something else. Vinyl can also sit in the tray, and your media keys work.</figcaption></figure>
+      </div>
+    </div>
+
+    <dl class="facts">
+      <div><dt>Plays</dt><dd>FLAC, MP3, M4A, AAC, OGG, OGA, Opus, WAV, WMA, AIFF, APE, WavPack and MKA</dd></div>
+      <div><dt>Works offline</dt><dd>Internet is only used for updates and missing covers.</dd></div>
+      <div><dt>Saves in your music folder</dt><dd>Favourites, play counts and equalizer settings</dd></div>
+    </dl>
+  </section>
+
+  <section class="download" id="download">
+    <div class="wrap">
+      <h2>Download</h2>
+      <p id="which">Not sure which one? Take the x64 installer.</p>
+      <div class="kinds">
+        <div>
+          <h3>Installer</h3>
+          <p>Adds Vinyl to the Start menu. Needs no administrator rights.</p>
+          <a class="button" href="https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x64.exe">Installer, x64</a>
+          <a class="button quiet" href="https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x86.exe">32-bit, x86</a>
+        </div>
+        <div>
+          <h3>Portable</h3>
+          <p>A zip. Unpack it into any folder of yours and start Vinyl.exe.</p>
+          <a class="button" href="https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-portable-x64.zip">Portable, x64</a>
+          <a class="button quiet" href="https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-portable-x86.zip">32-bit, x86</a>
+        </div>
+      </div>
+      <ul class="notes">
+        <li>Vinyl needs the free .NET 8 Runtime from Microsoft: <a href="https://aka.ms/dotnet/8.0/dotnet-runtime-win-x64.exe">x64</a> or <a href="https://aka.ms/dotnet/8.0/dotnet-runtime-win-x86.exe">x86</a>, the same as your Vinyl. The installer tells you if it is missing.</li>
+        <li>The files aren't signed, so Windows may warn about an unknown publisher. More info, then Run anyway, starts them.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap" id="changes">
+    <h2>Changes</h2>
+    <!-- Newer versions are added by site.js from the text of their release on GitHub (the part of CHANGELOG.md about them). -->
+    <div id="versions">
+      <article data-release="1.5.0"><h3>1.5.0</h3><time datetime="2026-12-30">30 December 2026</time><div><ul>
+        <li>An installer and a portable version, each for 64-bit and 32-bit Windows.</li>
+        <li>Vinyl looks for updates. When there is one, a button appears next to the settings button and one press installs it.</li>
+      </ul></div></article>
+      <article data-release="1.4.5"><h3>1.4.5</h3><time datetime="2026-12-30">30 December 2026</time><div><ul>
+        <li>Fixed: minimize, maximize, close and most other buttons didn't react to the mouse pointer.</li>
+      </ul></div></article>
+      <article data-release="1.4.4"><h3>1.4.4</h3><time datetime="2026-12-30">30 December 2026</time><div><ul>
+        <li>The first public version.</li>
+      </ul></div></article>
+    </div>
+    <p><a href="https://github.com/curious-grapes/vinyl/releases">All releases on GitHub</a></p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a href="https://curious-grapes.one">Made by curious-grapes</a>
+  <a href="https://github.com/curious-grapes">My GitHub</a>
+  <a href="https://github.com/curious-grapes/vinyl">Source code</a>
+  <a href="https://github.com/curious-grapes/vinyl/issues">Report a problem</a>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
