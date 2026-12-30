@@ -1,5 +1,5 @@
 # Every push and pull request: build and test on Windows.
-# A push to main with a new number in src/Vinyl/Version.props also makes a release with the zip, once everything has passed.
+# A push to main with a new number in src/Vinyl/Version.props also makes a release with the setups and zips, once everything has passed.
 name: Build
 
 on:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     outputs:
       version: ${{ steps.info.outputs.version }}
     env:
@@ -43,20 +43,38 @@ jobs:
           python -m pip install --disable-pip-version-check pillow
           if ($LASTEXITCODE) { exit 1 }
           python -I tools/run_tests.py --jobs 3 --keep
-      - name: Build the program
+      - name: Get Inno Setup and the 32-bit .NET
         shell: pwsh
-        run: dotnet build src/Vinyl -c Release -o out/Vinyl
-      - name: Start it once
-        shell: pwsh
-        run: ./tools/smoke.ps1 -Exe out/Vinyl/Vinyl.exe
-      - name: Pack
-        shell: pwsh
-        run: Compress-Archive out/Vinyl "Vinyl-${{ steps.info.outputs.version }}-win-x64.zip"
+        run: |
+          $f = "$env:RUNNER_TEMP/innosetup.exe"
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile $f
+          if ((Get-FileHash $f).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'This is not the Inno Setup we know' }
+          $p = Start-Process $f -ArgumentList /VERYSILENT, /SUPPRESSMSGBOXES, /NORESTART, /CURRENTUSER -Wait -PassThru
+          if ($p.ExitCode) { throw "Inno Setup: code $($p.ExitCode)" }
+          Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile "$env:RUNNER_TEMP/dotnet-install.ps1"
+          & "$env:RUNNER_TEMP/dotnet-install.ps1" -Runtime dotnet -Channel 8.0 -Architecture x86 -InstallDir "${env:ProgramFiles(x86)}/dotnet" -NoPath
+          "DOTNET_ROOT_X86=${env:ProgramFiles(x86)}\dotnet" >> $env:GITHUB_ENV # else the 32-bit Vinyl finds the 64-bit one
+      - name: Build the setups and zips
+        shell: powershell
+        run: |
+          ./tools/package.ps1 -Out out
+          ./tools/package.ps1 -Out out/trial -Version 99.0.0
+      - name: Start each once
+        shell: powershell
+        run: |
+          ./tools/smoke.ps1 -Exe out/x64/Vinyl/Vinyl.exe
+          ./tools/smoke.ps1 -Exe out/x86/Vinyl/Vinyl.exe
+      - name: Update each to a trial version
+        shell: powershell
+        env:
+          VINYL_AOUT: adummy
+        run: |
+          foreach ($cpu in 'x64', 'x86') { foreach ($kind in 'setup', 'portable') { ./tools/update_test.ps1 -From out -To out/trial -Cpu $cpu -Kind $kind } }
       - uses: actions/upload-artifact@v7
         with:
           name: vinyl
           path: |
-            Vinyl-*.zip
+            out/Vinyl-*
             notes.md
           if-no-files-found: error
 
@@ -78,4 +96,4 @@ jobs:
         run: |
           tags=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
           if grep -qxF "$TAG" <<< "$tags"; then echo "$TAG is already released"; exit 0; fi
-          gh release create "$TAG" Vinyl-*.zip --target "$GITHUB_SHA" --title "Vinyl ${TAG#v}" --notes-file notes.md
+          gh release create "$TAG" out/Vinyl-* --target "$GITHUB_SHA" --title "Vinyl ${TAG#v}" --notes-file notes.md

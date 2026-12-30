@@ -47,6 +47,8 @@ public sealed class Settings
     /// <summary>Play a song with one click; off = double click.</summary>
     public bool OneClick { get; set; } = true;
     public bool MediaKeys { get; set; } = true;
+    /// <summary>Ask GitHub for a newer version at start and once a day.</summary>
+    public bool CheckUpdates { get; set; } = true;
     public bool CloseToTray { get; set; }
     /// <summary>Album order: artist, title, year, added, plays.</summary>
     public string AlbumSort { get; set; } = "artist";

@@ -6,7 +6,7 @@ $repo = Split-Path $PSScriptRoot
 $dir = Join-Path ([IO.Path]::GetTempPath()) ('vinyl-smoke-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item "$dir\home" -ItemType Directory | Out-Null
 Copy-Item "$repo\testdata\Music" "$dir\Music" -Recurse
-Set-Content "$dir\home\settings.json" '{"Version":3,"Muted":true,"Banner":false,"MediaKeys":false,"CloseToTray":false}'
+Set-Content "$dir\home\settings.json" '{"Version":3,"Muted":true,"Banner":false,"MediaKeys":false,"CloseToTray":false,"CheckUpdates":false}'
 $p = Start-Process (Resolve-Path $Exe) -ArgumentList '--library', "`"$dir\Music`"", '--home', "`"$dir\home`"" -PassThru
 try {
     $end = (Get-Date).AddSeconds(60)

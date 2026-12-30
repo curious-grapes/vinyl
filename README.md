@@ -49,11 +49,20 @@ Browse your music by folder, album or song on Windows. Flip through covers in Co
 
 ## Install
 
-1. Install the [.NET 8 Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64) if you don't have it.
-2. Download the zip from the [latest release](https://github.com/curious-grapes/vinyl/releases/latest) and unpack it anywhere.
-3. Start `Vinyl.exe` and choose your music folder in **Settings → Library**.
+| | Most computers (x64) | 32-bit Windows (x86) |
+| --- | --- | --- |
+| **Installer** | [Vinyl-setup-x64.exe](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x64.exe) | [Vinyl-setup-x86.exe](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x86.exe) |
+| **Portable** | [Vinyl-portable-x64.zip](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-portable-x64.zip) | [Vinyl-portable-x86.zip](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-portable-x86.zip) |
+| **.NET 8 Runtime** | [Download from Microsoft](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x64.exe) | [Download from Microsoft](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x86.exe) |
 
-For 64-bit Windows 10 and 11.
+For Windows 10 and 11. Not sure which one? Take the x64 installer.
+
+- **Installer:** run it. It needs no administrator rights, adds Vinyl to the Start menu and tells you if the .NET 8 Runtime is missing.
+- **Portable:** install the .NET 8 Runtime if you don't have it, unpack the zip anywhere you can write and start `Vinyl.exe`.
+
+Then choose your music folder in **Settings → Library**. Windows may warn about an unknown publisher, because the files aren't signed. **More info → Run anyway** starts them.
+
+**Updates:** when there is a new version, a button with an arrow and a green dot appears next to the settings button. Press it, and Vinyl downloads the new version, closes and opens again. This works for both kinds. You can turn the check off in **Settings → General**.
 
 ## Features
 
@@ -75,14 +84,15 @@ For 64-bit Windows 10 and 11.
 - Find missing covers online. Vinyl shows what it found and writes it back to file.
 
 **Private by default**
-- No account. Vinyl goes online only when you use **Find missing covers**: it then sends artist, album or song names to Deezer and iTunes.
+- No account.
+- Vinyl goes online for two things: asking GitHub once a day if there is a new version, which you can turn off, and **Find missing covers**, which sends artist, album or song names to Deezer and iTunes.
 
 ## Shortcuts
 
 | Keys | What they do |
 | --- | --- |
 | `Space` | Play or pause |
-| `Ctrl` + `→` / `←` | Next, previous song |
+| `Ctrl` + `←` / `→` | Next, previous song |
 | `→` / `←` | Forward, back 5 seconds |
 | `Ctrl` + `↑` / `↓` | Volume |
 | `S`, `R`, `L` | Shuffle, repeat, favourite |
@@ -100,11 +110,13 @@ You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). The
 ```powershell
 dotnet run --project src/Vinyl                                  # start it
 dotnet run --project src/Vinyl -- --library "D:\Music"          # with another music folder
-dotnet build src/Vinyl -c Release -o dist/Vinyl                 # build the program
+dotnet build src/Vinyl -c Release -o dist/Vinyl                 # build the program (-r win-x86 for 32-bit)
 
 python -m pip install pillow
 python tools/run_tests.py                                       # all tests
 ```
+
+`tools/package.ps1` builds the setups and zips into `dist`. It needs [Inno Setup 7](https://jrsoftware.org/isdl.php). `tools/update_test.ps1` updates a real Vinyl from one version to another; how to use it is at its top.
 
 The tests make their own music library, play it, and delete it afterwards. `--keep` leaves it in `testdata`, which is useful for trying things out:
 
@@ -126,13 +138,14 @@ dotnet run --project src/Vinyl -- --library testdata/Music --home testdata/home 
 | `src/Vinyl/Core` | Library, player, sound, tags and settings |
 | `src/Vinyl/UI` | Windows, pages and Windows integration |
 | `tests` | Tests, and `Shots`, which draws every page to `shots/app` |
-| `tools` | Test runner, test music, start check and release text |
+| `installer` | The Inno Setup script |
+| `tools` | Test runner, test music, packing, start and update checks, release text |
 
 `src/Vinyl/LibVlc.props` lists the parts of LibVLC that are included. A new file type may need one more.
 
-**Where your data goes:** settings and history are in `%APPDATA%\Vinyl`. Favourites, play counts and equalizer settings are in `.vinyl` inside your music folder, so they move along when you sync it.
+**Where your data goes:** settings and history are in `%APPDATA%\Vinyl`, for the portable version too, and stay when you uninstall Vinyl. Favourites, play counts and equalizer settings are in `.vinyl` inside your music folder, so they move along when you sync it.
 
-**Making a release:** put a new number in `src/Vinyl/Version.props` and push to `main`. When all tests pass, GitHub makes the release. If there is a `CHANGELOG.md` with a part called `## <number>`, that part becomes the text of the release.
+**Making a release:** put a new number in `src/Vinyl/Version.props` and push to `main`. When all tests pass, GitHub makes the release, and every Vinyl offers it as an update. Keep the names of the setups and zips: the update looks for them. If there is a `CHANGELOG.md` with a part called `## <number>`, that part becomes the text of the release.
 
 ## Made with
 

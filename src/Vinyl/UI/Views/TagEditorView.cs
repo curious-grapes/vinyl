@@ -17,6 +17,8 @@ public static class TagEditorView
     // ---- pending choices, kept across rebuilds (keyed by file path)
     static readonly Dictionary<string, HashSet<int>> Off = new(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, Dictionary<int, string>> Edits = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Something was typed and not saved yet.</summary>
+    public static bool HasEdits => Edits.Count > 0;
     /// <summary>The text box that has the focus, to give it back when the page is drawn again.</summary>
     static (string Path, int K)? editing;
     /// <summary>Follow the typing without drawing the page again: the Apply button and the picked file's line in the list.</summary>

@@ -10,6 +10,8 @@ namespace Vinyl;
 public sealed class App : Application
 {
     public static string[] Args { get; set; } = Array.Empty<string>();
+    /// <summary>After an update: "ok" or "failed".</summary>
+    public static string? Updated { get; set; }
     /// <summary>Drawing with the graphics card, as it was decided at start.</summary>
     public static bool Hardware { get; set; } = true;
 
@@ -109,6 +111,8 @@ public static class Boot
         Extras.Attach(s, win);
         if (OneInstance.Current is { } one) one.Asked = () => Avalonia.Threading.Dispatcher.UIThread.Post(win.ComeBack);
         AccentService.Start(s); EqService.Start(s);
+        if (!o.Demo) UpdateService.Start(s, win);
+        if (App.Updated is { } r) UpdateService.Welcome(s, r);
     }
 
     public static void Shutdown(AppState s)

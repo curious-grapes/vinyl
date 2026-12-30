@@ -193,8 +193,9 @@ public sealed class BannerWindow : Window
         const uint LWA_ALPHA = 0x2;
         public const uint ClickThrough = WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
 
-        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] static extern IntPtr GetWindowLongPtr(IntPtr h, int i);
-        [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] static extern IntPtr SetWindowLongPtr(IntPtr h, int i, IntPtr v);
+        // not the ...Ptr ones: 32-bit Windows doesn't have them
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] static extern uint GetWindowLong(IntPtr h, int i);
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongW")] static extern uint SetWindowLong(IntPtr h, int i, uint v);
         [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
         [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
         public static PixelPoint? Cursor() => OperatingSystem.IsWindows() && GetCursorPos(out var p) ? new PixelPoint(p.X, p.Y) : null;
@@ -207,8 +208,7 @@ public sealed class BannerWindow : Window
             {
                 var h = w.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
                 if (h == IntPtr.Zero) return;
-                var ex = (ulong)GetWindowLongPtr(h, GWL_EXSTYLE).ToInt64();
-                SetWindowLongPtr(h, GWL_EXSTYLE, new IntPtr((long)(ex | ClickThrough)));
+                SetWindowLong(h, GWL_EXSTYLE, GetWindowLong(h, GWL_EXSTYLE) | ClickThrough);
                 // a layered window stays invisible until its attributes are set; full alpha keeps Avalonia's own per-pixel transparency
                 SetLayeredWindowAttributes(h, 0, 255, LWA_ALPHA);
             }

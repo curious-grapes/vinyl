@@ -21,6 +21,7 @@ public static class CoversView
     }
     static Job? job;
     static Job? Of(AppState s) => job is { } j && j.S == s && j.Root == s.LibraryRoot ? j : null;
+    public static bool Writing(AppState s) => Of(s) is { Writing: true };
     public static bool Busy(AppState s) => Of(s) is { } j && (j.Looking || j.Writing);
 
     // counting goes through the whole library, so it is kept until that changes

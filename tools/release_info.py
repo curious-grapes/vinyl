@@ -6,10 +6,16 @@ import pathlib, re, sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 version = re.search(r"<Version>(\d+\.\d+\.\d+)</Version>", (REPO / "src/Vinyl/Version.props").read_text(encoding="utf-8"))[1]
+FILES = f"https://github.com/curious-grapes/vinyl/releases/download/v{version}"
 log = REPO / "CHANGELOG.md"
 part = re.search(rf"^## {re.escape(version)}\b[^\n]*\n(.*?)(?=^## |\Z)", log.read_text(encoding="utf-8"), re.M | re.S) if log.exists() else None
 changes = part[1].strip() + "\n\n---\n" if part and part[1].strip() else ""
 if len(sys.argv) > 1:
-    pathlib.Path(sys.argv[1]).write_text(changes + "For 64-bit Windows 10 and 11. Needs the "
-        "[.NET 8 Runtime](https://dotnet.microsoft.com/download/dotnet/8.0). Unpack the zip anywhere and start `Vinyl.exe`.\n", encoding="utf-8")
+    pathlib.Path(sys.argv[1]).write_text(changes + f"""| | Most computers (x64) | 32-bit Windows (x86) |
+| --- | --- | --- |
+| **Installer** | [Vinyl-setup-x64.exe]({FILES}/Vinyl-setup-x64.exe) | [Vinyl-setup-x86.exe]({FILES}/Vinyl-setup-x86.exe) |
+| **Portable** | [Vinyl-portable-x64.zip]({FILES}/Vinyl-portable-x64.zip) | [Vinyl-portable-x86.zip]({FILES}/Vinyl-portable-x86.zip) |
+
+For Windows 10 and 11. Needs the .NET 8 Runtime: [x64](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x64.exe) or [x86](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x86.exe), the same as your download.
+""", encoding="utf-8")
 print(version)

@@ -4,7 +4,7 @@ Usage: python -I tools/run_tests.py [--jobs 5] [--no-build] [--keep] [CLASS ...]
   --keep   leaves the test music in testdata/, for running Vinyl with it or "dotnet test". It is used as it is the next time.
 Needs Pillow (python -m pip install pillow).
 Ends with code 1 if anything failed."""
-import argparse, concurrent.futures as cf, pathlib, re, shutil, subprocess, sys, time
+import argparse, concurrent.futures as cf, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 PROJ = "tests/Vinyl.Tests"
@@ -48,8 +48,11 @@ def main():
     names = a.names or sorted({c for f in (REPO / PROJ).glob("*.cs") for c in re.findall(r"public class (\w+Tests)\b", f.read_text(encoding="utf-8"))},
                               key=lambda c: (SLOW_FIRST.index(c) if c in SLOW_FIRST else 99, c))
     made = make_music()
+    tmp = tempfile.mkdtemp(prefix="vinyl-tests-") # the settings and copies of music of every test, deleted at the end
+    os.environ["TEMP"] = os.environ["TMP"] = tmp
     try: return run_all(names, a.jobs)
     finally:
+        shutil.rmtree(tmp, ignore_errors=True)
         if made and not a.keep: shutil.rmtree(DATA, ignore_errors=True)
 
 def run_all(names, jobs):
