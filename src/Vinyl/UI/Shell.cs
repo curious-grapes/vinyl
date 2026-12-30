@@ -98,6 +98,7 @@ public static class Shell
         {
             if (e.Handled || !e.GetCurrentPoint(g).Properties.IsLeftButtonPressed || e.Source is Visual v && v.FindAncestorOfType<TextBox>(true) != null) return;
             if (e.ClickCount == 2) win.WindowState = win.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            else if (OperatingSystem.IsLinux()) Linux.MoveLater(win, g, e);
             else win.BeginMoveDrag(e);
         };
         return g;
@@ -393,7 +394,7 @@ public static class Shell
         Add("Played", s.P.PlaysOf(t) switch { 0 => "Never to the end", 1 => "Once", var n => n + " times" });
         Add("File", t.Path);
         var head = Ui.HGrid("Auto,*,Auto", 16, Ui.Cover(t, 84, 6), Ui.Col(2, Ui.T(t.Title, 18, C.Text, FontWeight.SemiBold, wrap: true), Ui.T(t.Artist, 14, C.Dim)), Ui.IconBtn("close", 30, 14, Close, C.Dim2).Name("Close song info").VA(VerticalAlignment.Top));
-        var btns = Ui.Row(8, Ui.Secondary("Edit tags", () => { s.Info = null; s.EditTags(new[] { t }, t.Title); }, null, 13), Ui.Secondary("Show in File Explorer", () => { s.Info = null; s.ShowInFileManager(t.Path); }, null, 13));
+        var btns = Ui.Row(8, Ui.Secondary("Edit tags", () => { s.Info = null; s.EditTags(new[] { t }, t.Title); }, null, 13), Ui.Secondary("Show in " + AppState.FileManager, () => { s.Info = null; s.ShowInFileManager(t.Path); }, null, 13));
         var card = new Border
         {
             Width = 480, MaxHeight = s.H - 40, Background = Ui.B(C.Pop), BorderBrush = Ui.B(C.PopEdge), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(20),

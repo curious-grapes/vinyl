@@ -1,5 +1,5 @@
-# Every push and pull request: build and test on Windows.
-# A push to main with a new number in src/Vinyl/Version.props also makes a release with the setups and zips, once everything has passed.
+# Every push and pull request: build and test on Windows and Linux.
+# A push to main with a new number in src/Vinyl/Version.props also makes a release with the setups, zips and the Linux package, once everything has passed.
 name: Build
 
 on:
@@ -78,22 +78,60 @@ jobs:
             notes.md
           if-no-files-found: error
 
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Build the package
+        run: |
+          bash tools/package_deb.sh out
+          VERSION=99.0.0 bash tools/package_deb.sh trial
+      - name: Install, start, update and remove it
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb dbus libglib2.0-bin
+          bash tools/linux_test.sh out/Vinyl-linux-x64.deb trial/Vinyl-linux-x64.deb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vinyl-linux
+          path: out/Vinyl-linux-x64.deb
+          if-no-files-found: error
+
   release:
-    needs: build
+    needs: [build, linux]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write # to make the release
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: vinyl
+      - uses: actions/download-artifact@v8
+        with:
+          name: vinyl-linux
+          path: out
       - name: Release a new version
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: v${{ needs.build.outputs.version }}
+          APT_KEY: ${{ secrets.APT_KEY }} # signs the apt repository, see tools/new_apt_key.sh
         run: |
           tags=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
           if grep -qxF "$TAG" <<< "$tags"; then echo "$TAG is already released"; exit 0; fi
-          gh release create "$TAG" out/Vinyl-* --target "$GITHUB_SHA" --title "Vinyl ${TAG#v}" --notes-file notes.md
+          if [ -z "$APT_KEY" ] || [ ! -e installer/vinyl-apt.asc ]; then echo "::error::The key of the apt repository is missing. tools/new_apt_key.sh makes it."; exit 1; fi
+          gpg --batch --quiet --import <<< "$APT_KEY"
+          bash tools/apt_repo.sh out
+          # signed with the key that is in the package?
+          gpg --dearmor < installer/vinyl-apt.asc > public.gpg
+          gpgv --keyring ./public.gpg out/InRelease
+          gh release create "$TAG" out/Vinyl-* out/Packages out/InRelease --target "$GITHUB_SHA" --title "Vinyl ${TAG#v}" --notes-file notes.md

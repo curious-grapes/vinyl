@@ -560,15 +560,19 @@ public sealed class AppState
 
     // ------------------------------------------------------------ files
 
-    public void ShowInFileManager(string path)
+    /// <summary>What the program for files is called here.</summary>
+    public static readonly string FileManager = OperatingSystem.IsWindows() ? "File Explorer" : "the file manager";
+
+    public async void ShowInFileManager(string path)
     {
         try
         {
-            if (File.Exists(path)) Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"") { UseShellExecute = true });
+            if (OperatingSystem.IsLinux()) await Linux.ShowFile(path);
+            else if (File.Exists(path)) Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"") { UseShellExecute = true });
             else if (Directory.Exists(path)) Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-            ShowToast(new Notice("ok", "Opened in File Explorer", path));
+            ShowToast(new Notice("ok", "Opened in " + FileManager, path));
         }
-        catch (Exception e) { ShowToast(new Notice("miss", "Couldn't open File Explorer", e.Message)); }
+        catch (Exception e) { ShowToast(new Notice("miss", "Couldn't open " + FileManager, e.Message)); }
     }
 
     // ---- tag editor page

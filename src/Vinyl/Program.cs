@@ -1,5 +1,6 @@
 using Avalonia;
 using Vinyl.Core;
+using Vinyl.UI;
 
 namespace Vinyl;
 
@@ -12,6 +13,7 @@ internal static class Program
         // said once, so not again after "Restart"
         if (args.Length > 1 && args[^2] == "--updated") { App.Updated = args[^1]; args = args[..^2]; }
         App.Args = args;
+        Linux.FindLibraries();
         var home = Options.Parse(args).Home;
         if ((OneInstance.Current = OneInstance.Claim(home ?? Settings.DefaultDir)) == null) return; // the running one comes to the front
         Log.Start(home ?? Settings.DefaultDir);
@@ -29,6 +31,7 @@ internal static class Program
         // room on the graphics card for all covers of Cover Flow; with the usual 28 MB they were sent there again for every frame
         b = b.With(new SkiaOptions { MaxGpuResourceSizeBytes = 160L * 1024 * 1024 });
         if (!App.Hardware && OperatingSystem.IsWindows()) b = b.With(new Win32PlatformOptions { RenderingMode = new[] { Win32RenderingMode.Software } });
+        if (!App.Hardware && OperatingSystem.IsLinux()) b = b.With(new X11PlatformOptions { RenderingMode = new[] { X11RenderingMode.Software } });
         return b;
     }
 }

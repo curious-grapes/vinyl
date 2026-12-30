@@ -65,7 +65,7 @@ html:not(.js) .viewer { display: block; }
 .download h2 + p { margin-top: 12px; font-size: 1.15rem; }
 .download a:not(.button) { color: inherit; }
 .download :focus-visible { outline-color: var(--wood); }
-.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; }
+.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 40px; }
 .kinds > div { border-top: 2px solid var(--wood); padding-top: 20px; }
 .kinds p { margin: 8px 0 22px; }
 .download .button { background: var(--wood); color: var(--label); margin: 0 8px 8px 0; }
@@ -74,6 +74,7 @@ html:not(.js) .viewer { display: block; }
 .download .quiet:hover { background: #2B1D141f; }
 .notes { margin: 36px 0 0; padding-left: 1.1em; max-width: 72ch; }
 .notes li + li { margin-top: 8px; }
+.notes code { overflow-wrap: anywhere; }
 
 #versions { margin: 36px 0 28px; }
 article { display: grid; grid-template-columns: 190px minmax(0, 62ch); gap: 4px 40px; padding-block: 26px; border-top: 1px solid var(--edge); }

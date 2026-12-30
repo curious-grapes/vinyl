@@ -1,0 +1,6 @@
+# Updates of Vinyl, together with those of the system. Put here by the package "vinyl".
+Types: deb
+URIs: @URL@
+Suites: ./
+Architectures: amd64
+Signed-By:

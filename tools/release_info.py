@@ -16,6 +16,8 @@ if len(sys.argv) > 1:
 | **Installer** | [Vinyl-setup-x64.exe]({FILES}/Vinyl-setup-x64.exe) | [Vinyl-setup-x86.exe]({FILES}/Vinyl-setup-x86.exe) |
 | **Portable** | [Vinyl-portable-x64.zip]({FILES}/Vinyl-portable-x64.zip) | [Vinyl-portable-x86.zip]({FILES}/Vinyl-portable-x86.zip) |
 
-For Windows 10 and 11. Needs the .NET 8 Runtime: [x64](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x64.exe) or [x86](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x86.exe), the same as your download.
+**Linux:** [Vinyl-linux-x64.deb]({FILES}/Vinyl-linux-x64.deb) for Debian 12, Ubuntu 22.04, Mint 21 or newer. `Packages` and `InRelease` below are for its updates.
+
+**Windows:** for Windows 10 and 11. Needs the .NET 8 Runtime: [x64](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x64.exe) or [x86](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x86.exe), the same as your download.
 """, encoding="utf-8")
 print(version)

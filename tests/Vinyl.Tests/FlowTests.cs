@@ -506,6 +506,9 @@ public class FlowTests
         // Escape clears
         Key(win, Avalonia.Input.Key.Escape);
         Assert.Equal("", s.Query);
+        // and the second one leaves the box, so that the letters are shortcuts again
+        Key(win, Avalonia.Input.Key.Escape);
+        Assert.False(All(win).OfType<TextBox>().First(t => t.Classes.Contains("search")).IsFocused);
         win.Close();
     }
 

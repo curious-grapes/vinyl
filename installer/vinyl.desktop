@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Vinyl
+GenericName=Music Player
+Comment=A music player for your local music library
+Exec=vinyl
+Icon=vinyl
+Terminal=false
+Categories=AudioVideo;Audio;Player;Music;
+Keywords=music;player;audio;flac;mp3;album;tags;
+StartupWMClass=Vinyl

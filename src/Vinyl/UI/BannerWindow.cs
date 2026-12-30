@@ -9,7 +9,8 @@ using Vinyl.Core;
 namespace Vinyl.UI;
 
 /// <summary>The track-change banner: a click-through strip across the top of the screen
-/// the main window is on, shown for 3 s when a song starts. Full (116 px) or compact (56 px).</summary>
+/// the main window is on, shown for 3 s when a song starts. Full (116 px) or compact (56 px).
+/// On Linux clicks don't go through, but it leaves as soon as the pointer reaches it.</summary>
 public sealed class BannerWindow : Window
 {
     const double ShowSeconds = 3;
@@ -25,12 +26,14 @@ public sealed class BannerWindow : Window
     public Func<PixelPoint?> PointerAt { get; init; } = Native.Cursor;
     bool showing;
 
-    public BannerWindow(AppState s, Window owner)
+    /// <param name="feels">The pointer reaches the banner itself instead of what is under it. On Linux, where a click-through window can't always find out where the pointer is.</param>
+    public BannerWindow(AppState s, Window owner, bool? feels = null)
     {
         this.s = s; this.owner = owner;
         SystemDecorations = SystemDecorations.None;
         Topmost = true; ShowActivated = false; ShowInTaskbar = false; CanResize = false;
-        Focusable = false; IsHitTestVisible = false;
+        Focusable = false; IsHitTestVisible = feels ?? OperatingSystem.IsLinux();
+        PointerEntered += (_, _) => { if (!Leaving) Leave(100); };
         TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
         Background = Brushes.Transparent;
         FontFamily = Ui.Font;
@@ -40,6 +43,7 @@ public sealed class BannerWindow : Window
         if (OperatingSystem.IsWindows())
             Win32Properties.AddWindowStylesCallback(this, (style, ex) => (style, ex | Native.ClickThrough));
         Opened += (_, _) => Native.MakeClickThrough(this);
+        if (OperatingSystem.IsLinux()) Linux.Unmanaged(this);
         s.PosChanged += UpdateProgress;
     }
 
@@ -65,6 +69,7 @@ public sealed class BannerWindow : Window
             showing = true; animMs = 220;
             Animate(true);
             if (!IsVisible) Show();
+            Linux.Raise(this);
         }
         hold?.Stop();
         hold = new DispatcherTimer(TimeSpan.FromSeconds(ShowSeconds), DispatcherPriority.Background, (_, _) => Leave());
@@ -198,7 +203,7 @@ public sealed class BannerWindow : Window
         [DllImport("user32.dll", EntryPoint = "SetWindowLongW")] static extern uint SetWindowLong(IntPtr h, int i, uint v);
         [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
         [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
-        public static PixelPoint? Cursor() => OperatingSystem.IsWindows() && GetCursorPos(out var p) ? new PixelPoint(p.X, p.Y) : null;
+        public static PixelPoint? Cursor() => OperatingSystem.IsLinux() ? Linux.Pointer() : OperatingSystem.IsWindows() && GetCursorPos(out var p) ? new PixelPoint(p.X, p.Y) : null;
         [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, uint key, byte alpha, uint flags);
 
         public static void MakeClickThrough(Window w)

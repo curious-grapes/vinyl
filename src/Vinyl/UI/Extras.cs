@@ -11,6 +11,7 @@ public static class Extras
     static BannerWindow? banner;
     static Tray? tray;
     static MediaControls? media;
+    static Mpris? mpris;
 
     public static void Attach(AppState s, MainWindow win)
     {
@@ -27,7 +28,7 @@ public static class Extras
         try { tray = new Tray(s, win); win.HideToTray = () => tray?.HideToTray(); win.ShowFromTray = () => tray?.ShowWindow(); } catch { tray = null; }
 
         // the window handle exists once the window is open
-        win.Opened += (_, _) => media ??= MediaControls.Attach(s, win);
+        win.Opened += (_, _) => { media ??= MediaControls.Attach(s, win); mpris ??= Mpris.Attach(s, win.ComeBack, win.Quit); };
 
         win.PropertyChanged += (_, e) =>
         {
@@ -38,7 +39,7 @@ public static class Extras
 
         win.Closed += (_, _) =>
         {
-            media?.Dispose(); media = null;
+            media?.Dispose(); media = null; mpris?.Dispose(); mpris = null;
             tray?.Dispose(); tray = null; win.HideToTray = null; win.ShowFromTray = null;
             banner?.Close(); banner = null;
         };

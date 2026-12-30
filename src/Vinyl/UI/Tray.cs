@@ -52,6 +52,9 @@ public sealed class Tray : IDisposable
     }
     string? look;
 
+    /// <summary>Is there a place where the icon shows? (Replaced in tests.)</summary>
+    public Func<bool> HasTray { get; init; } = OperatingSystem.IsLinux() ? Linux.HasTray : () => true;
+
     TimeSpan DoubleClickTime => win.PlatformSettings?.GetDoubleTapTime(PointerType.Mouse) is { } t && t > TimeSpan.Zero ? t : TimeSpan.FromMilliseconds(500);
 
     // Opening the window or play/pause happens on the first click at once: opening does no harm before a second click,
@@ -113,7 +116,10 @@ public sealed class Tray : IDisposable
     /// <summary>Minimize to tray: drop the taskbar button and hide the window; the player keeps running.</summary>
     public void HideToTray()
     {
+        // hidden without an icon, there would be no way back
+        if (!HasTray()) { win.WindowState = WindowState.Minimized; return; }
         win.Hide(); // a hidden window has no taskbar button
+        if (OperatingSystem.IsLinux()) Linux.Withdraw(win);
     }
 
     internal void Quit()

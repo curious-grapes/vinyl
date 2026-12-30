@@ -35,14 +35,18 @@ function system(ua, touch, hints) {
 
 /** Without a call the page offers the x64 installer, which is also right for phones. */
 function offer(sys) {
+  const get = document.getElementById('get');
   if (sys === 'win32') {
-    const get = document.getElementById('get');
     get.href = get.href.replace('x64', 'x86'); get.textContent = 'Download for 32-bit Windows';
     document.getElementById('which').textContent = 'This computer seems to have 32-bit Windows. Take the x86 installer.';
   }
-  if (sys === 'linux' || sys === 'mac') {
+  if (sys === 'linux') {
+    get.href = get.href.replace('setup-x64.exe', 'linux-x64.deb'); get.textContent = 'Download for Linux';
+    document.getElementById('which').textContent = 'This computer seems to have Linux. Take the Linux package, if yours can install .deb files.';
+  }
+  if (sys === 'mac') {
     const note = document.getElementById('fits');
-    note.textContent = `There is no ${sys === 'mac' ? 'Mac' : 'Linux'} version yet.`; note.hidden = false;
+    note.textContent = 'There is no Mac version yet.'; note.hidden = false;
   }
 }
 const about = navigator.userAgentData;

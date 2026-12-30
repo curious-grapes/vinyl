@@ -6,3 +6,4 @@ shots/
 *.user
 __pycache__/
 testdata/
+*-secret.asc

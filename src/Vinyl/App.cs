@@ -18,8 +18,8 @@ public sealed class App : Application
     /// <summary>Closes Vinyl and opens it again; the song and the place in it come back.</summary>
     public static void Restart()
     {
-        if (Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: MainWindow win } desk || Environment.ProcessPath is not { } exe) return;
-        desk.Exit += (_, _) => { OneInstance.Current?.Dispose(); OneInstance.Current = null; try { var p = new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false }; foreach (var a in Args) p.ArgumentList.Add(a); System.Diagnostics.Process.Start(p); } catch (Exception e) { Log.Error("restart", e); } };
+        if (Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: MainWindow win } || Environment.ProcessPath is not { } exe) return;
+        afterwards = () => { try { var p = new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false }; foreach (var a in Args) p.ArgumentList.Add(a); System.Diagnostics.Process.Start(p); } catch (Exception e) { Log.Error("restart", e); } };
         win.Quitting = true; win.Close();
     }
 
@@ -40,8 +40,21 @@ public sealed class App : Application
             Boot.Attach(s, win, opt);
             desk.MainWindow = win;
             desk.ShutdownRequested += (_, _) => Boot.Shutdown(s);
+            desk.Exit += (_, e) => Ended(e.ApplicationExitCode);
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    static Action? afterwards; // starts Vinyl again
+
+    /// <summary>All windows are closed and everything is saved.</summary>
+    static void Ended(int code)
+    {
+        OneInstance.Current?.Dispose(); OneInstance.Current = null;
+        afterwards?.Invoke();
+        // Avalonia passes on what it hears on the session bus (any program that starts or ends) to the window thread, and crashes when that thread has just ended.
+        // So here the program ends first.
+        if (OperatingSystem.IsLinux()) Environment.Exit(code);
     }
 }
 
@@ -88,7 +101,7 @@ public static class Boot
             if (o.Sim) engine = new SimEngine();
             else
             {
-                try { engine = new VlcEngine(); }
+                try { engine = OperatingSystem.IsLinux() ? new ThreadedEngine(() => new VlcEngine()) : new VlcEngine(); }
                 catch (Exception e) { Log.Error("sound engine", e); Packages.NoSound = true; engine = new SimEngine(); }
             }
         }

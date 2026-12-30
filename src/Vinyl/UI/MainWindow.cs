@@ -41,6 +41,7 @@ public sealed class MainWindow : Window
         ExtendClientAreaToDecorationsHint = true;
         ExtendClientAreaChromeHints = Avalonia.Platform.ExtendClientAreaChromeHints.NoChrome;
         ExtendClientAreaTitleBarHeightHint = -1;
+        if (OperatingSystem.IsLinux()) Linux.OwnFrame(this, root, () => !s.Mini);
         footer = new Footer(s);
         search = Shell.MakeSearchBox(s);
         place = new Placement(this, s);
@@ -335,7 +336,7 @@ public sealed class MainWindow : Window
         }
         if (inText)
         {
-            if (e.Key == Key.Escape) { S.SetQuery(""); search.Text = ""; Focus(); e.Handled = true; }
+            if (e.Key == Key.Escape) { if (focused == search && string.IsNullOrEmpty(search.Text)) FocusManager?.ClearFocus(); /* the second one leaves the box */ S.SetQuery(""); search.Text = ""; e.Handled = true; }
             return;
         }
         var p = S.P;

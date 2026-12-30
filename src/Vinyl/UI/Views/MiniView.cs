@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Vinyl.Core;
@@ -10,6 +11,9 @@ namespace Vinyl.UI.Views;
 public static class MiniView
 {
     const string PrevD = "M6 5h2.5v14H6zM20 5 9.5 12 20 19z", NextD = "M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z", ExpandD = "M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7";
+
+    /// <summary>Starts moving the window. Null on Windows, which does it by itself (replaced in tests).</summary>
+    public static Action<Window, Control, PointerPressedEventArgs>? MoveWindow { get; set; } = OperatingSystem.IsLinux() ? Linux.MoveLater : null;
 
     public static Control Build(AppState s)
     {
@@ -44,6 +48,9 @@ public static class MiniView
         root.Children.Add(top);
         root.Children.Add(bottom);
         anim.Attach(root);
+        // it has no title bar: hold it anywhere but on a button or slider
+        if (MoveWindow is { } move)
+            root.PointerPressed += (_, e) => { if (!e.Handled && e.GetCurrentPoint(root).Properties.IsLeftButtonPressed && TopLevel.GetTopLevel(root) is Window w) move(w, root, e); };
         return root;
     }
 

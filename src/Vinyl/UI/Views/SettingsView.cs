@@ -49,7 +49,7 @@ public static class SettingsView
 
     static IEnumerable<Control> GeneralRows(AppState s)
     {
-        if (Startup.Available) yield return Switch(s, "Start with Windows", null, Startup.On, v => Startup.On = v);
+        if (Startup.Available) yield return Switch(s, OperatingSystem.IsWindows() ? "Start with Windows" : "Start when I log in", null, Startup.On, v => Startup.On = v);
         yield return Switch(s, "Keep playing when I close the window", "The close button hides Vinyl in the tray. Quit from the tray icon's menu.", s.S.CloseToTray, v => s.S.CloseToTray = v);
         yield return Switch(s, "Minimize to tray", null, s.S.MinimizeToTray, v =>
         {
@@ -57,7 +57,7 @@ public static class SettingsView
             // there must be a click that brings the window back
             if (v && s.S.TrayClick != "show" && s.S.TrayDouble != "show" && s.S.TrayMiddle != "show") s.S.TrayClick = "show";
         });
-        yield return Switch(s, "Check for updates", "At start and once a day, on GitHub. A new version puts a button next to the settings button.", s.S.CheckUpdates, v => { s.S.CheckUpdates = v; if (v) _ = s.Updates?.Check(); });
+        if (OperatingSystem.IsWindows()) yield return Switch(s, "Check for updates", "At start and once a day, on GitHub. A new version puts a button next to the settings button.", s.S.CheckUpdates, v => { s.S.CheckUpdates = v; if (v) _ = s.Updates?.Check(); });
         yield return Row("Page at start", null, Drop(s, "Page at start", AppState.Pages.FirstOrDefault(p => p.Key == s.S.StartPage)?.Name ?? "Last opened",
             AppState.Pages.Select(p => (p.Name, "", s.S.StartPage == p.Key, (Action)(() => { s.S.StartPage = p.Key; s.S.Save(); }))).Prepend(("Last opened", "", s.S.StartPage == "last", () => { s.S.StartPage = "last"; s.S.Save(); }))));
         yield return Head("Tray icon");
@@ -66,7 +66,7 @@ public static class SettingsView
         yield return Row("Double click", null, Tray("Tray double click", s.S.TrayDouble, v => s.S.TrayDouble = v));
         yield return Row("Middle click", null, Tray("Tray middle click", s.S.TrayMiddle, v => s.S.TrayMiddle = v));
         yield return Row("Right click", "Always opens the menu, which has all of these", null);
-        yield return Switch(s, "Black and white icon", "Black on a light Windows taskbar, white on a dark one", s.S.TrayMono, v => s.S.TrayMono = v);
+        yield return Switch(s, "Black and white icon", OperatingSystem.IsWindows() ? "Black on a light Windows taskbar, white on a dark one" : "White, for a dark panel", s.S.TrayMono, v => s.S.TrayMono = v);
         yield return Head("When the song changes");
         yield return Switch(s, "Show a banner on the screen", "For three seconds. It moves away when you point at it.", s.S.Banner, v => s.S.Banner = v);
         if (s.S.Banner) yield return Row("Banner size", null, Ui.Segmented(("Large", s.S.BannerStyle != "compact", () => { s.S.BannerStyle = "full"; Save(s); }), ("Small", s.S.BannerStyle == "compact", () => { s.S.BannerStyle = "compact"; Save(s); })));
@@ -161,7 +161,7 @@ public static class SettingsView
         yield return Row("Theme", s.S.Ambient ? "The cover's colour comes in a dark or a pale version" : null, Ui.Segmented(("Dark", s.S.Theme != "light", () => s.SetTheme("dark")), ("Light", s.S.Theme == "light", () => s.SetTheme("light"))));
         yield return Switch(s, "Colour the window from the cover", null, s.S.Ambient, v => s.S.Ambient = v);
         var own = s.S.Accent is not ("cover" or "system");
-        yield return Row("Accent colour", null, Ui.Segmented(("From the cover", s.S.Accent == "cover", () => AccentService.Set(s, "cover")), ("Windows", s.S.Accent == "system", () => AccentService.Set(s, "system")), ("My own", own, () => { if (!own) AccentService.Set(s, C.DefaultAccent); })));
+        yield return Row("Accent colour", null, Ui.Segmented(("From the cover", s.S.Accent == "cover", () => AccentService.Set(s, "cover")), (OperatingSystem.IsWindows() ? "Windows" : "System", s.S.Accent == "system", () => AccentService.Set(s, "system")), ("My own", own, () => { if (!own) AccentService.Set(s, C.DefaultAccent); })));
         if (own)
         {
             var row = Ui.Row(6);
@@ -321,7 +321,7 @@ public static class SettingsView
     internal static Control Row(string title, string? sub, Control? control, Action? subClick = null, string? icon = null)
     {
         Control? second = sub == null ? null : Ui.T(sub, 13, C.Dim, wrap: true);
-        if (subClick != null && second != null) second = Ui.Btn(second, subClick, tip: "Open in File Explorer").HA(HorizontalAlignment.Left);
+        if (subClick != null && second != null) second = Ui.Btn(second, subClick, tip: "Open in " + AppState.FileManager).HA(HorizontalAlignment.Left);
         var text = Ui.Col(1, Ui.T(title, 14, wrap: true), second);
         if (control != null) control.VerticalAlignment = VerticalAlignment.Center;
         var g = Ui.HGrid("Auto,*,Auto", 0, icon != null ? Ui.Icon(icon, 18, C.Dim, 1.7).M(0, 0, 14, 0) : null, text, control?.M(24, 0, 0, 0));

@@ -19,7 +19,7 @@ public static class Menus
     static MenuItemSpec Sep => MenuItemSpec.Sep();
 
     public static string Songs(int n) => n.ToString("N0") + (n == 1 ? " song" : " songs");
-    const string Explorer = "Show in File Explorer";
+    static readonly string Explorer = "Show in " + AppState.FileManager;
 
     // ------------------------------------------------------------ songs
 

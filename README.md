@@ -7,7 +7,7 @@
 <p align="center"><b>A music player for your local music library.</b></p>
 
 <p align="center">
-Browse your music by folder, album or song on Windows. Flip through covers in Cover Flow, fix tags, and let the window take its colours from the album that is playing.
+Browse your music by folder, album or song on Windows and Linux. Flip through covers in Cover Flow, fix tags, and let the window take its colours from the album that is playing.
 </p>
 
 <div align="center">
@@ -50,6 +50,8 @@ Browse your music by folder, album or song on Windows. Flip through covers in Co
 
 ## Install
 
+### Windows
+
 | | Most computers (x64) | 32-bit Windows (x86) |
 | --- | --- | --- |
 | **Installer** | [Vinyl-setup-x64.exe](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x64.exe) | [Vinyl-setup-x86.exe](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x86.exe) |
@@ -65,6 +67,16 @@ Then choose your music folder in **Settings → Library**. Windows may warn abou
 
 **Updates:** when there is a new version, a button with an arrow and a green dot appears next to the settings button. Press it, and Vinyl downloads the new version, closes and opens again. This works for both kinds. You can turn the check off in **Settings → General**.
 
+### Linux
+
+For Debian 12, Ubuntu 22.04, Mint 21 or newer, on x64. Download [Vinyl-linux-x64.deb](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-linux-x64.deb), then install it from the folder it is in:
+
+```bash
+sudo apt install ./Vinyl-linux-x64.deb
+```
+
+**Updates** come together with those of the system: the package adds Vinyl's own apt repository, in `/etc/apt/sources.list.d/vinyl.sources`. `sudo apt purge vinyl` removes Vinyl and that file.
+
 ## Features
 
 **Your library**
@@ -78,6 +90,7 @@ Then choose your music folder in **Settings → Library**. Windows may warn abou
 - Up Next shows what plays after this song. Drag to change the order.
 - A 10-band equalizer that remembers its setting for each output device.
 - A mini player, a tray icon with its own small player, and a banner when the song changes.
+- Media keys and headphone buttons, and the song in the media controls of Windows or your Linux desktop.
 
 **Tidying up**
 - The tag editor suggests titles, artists and albums from file names and from the rest of your library.
@@ -111,13 +124,15 @@ You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). The
 ```powershell
 dotnet run --project src/Vinyl                                  # start it
 dotnet run --project src/Vinyl -- --library "D:\Music"          # with another music folder
-dotnet build src/Vinyl -c Release -o dist/Vinyl                 # build the program (-r win-x86 for 32-bit)
+dotnet build src/Vinyl -c Release -o dist/Vinyl                 # build the program (-r win-x86 for 32-bit, -r linux-x64 for Linux)
 
 python -m pip install pillow
 python tools/run_tests.py                                       # all tests
 ```
 
 `tools/package.ps1` builds the setups and zips into `dist`. It needs [Inno Setup 7](https://jrsoftware.org/isdl.php). `tools/update_test.ps1` updates a real Vinyl from one version to another; how to use it is at its top.
+
+On Linux, `bash tools/package_deb.sh` builds the `.deb`, and `tools/linux_test.sh` installs, starts, updates and removes one.
 
 The tests make their own music library, play it, and delete it afterwards. `--keep` leaves it in `testdata`, which is useful for trying things out:
 
@@ -129,7 +144,7 @@ dotnet run --project src/Vinyl -- --library testdata/Music --home testdata/home 
 | Option | What it does |
 | --- | --- |
 | `--library <folder>` | Use this music folder |
-| `--home <folder>` | Keep settings here instead of `%APPDATA%\Vinyl` |
+| `--home <folder>` | Keep settings here instead of `%APPDATA%\Vinyl` (Linux: `~/.config/Vinyl`) |
 | `--mini` | Start in the mini player |
 | `--sim` | No sound, only a clock |
 | `--demo` | Start with a song and a queue, for screenshots (debug builds only) |
@@ -137,17 +152,19 @@ dotnet run --project src/Vinyl -- --library testdata/Music --home testdata/home 
 | Folder | What is in it |
 | --- | --- |
 | `src/Vinyl/Core` | Library, player, sound, tags and settings |
-| `src/Vinyl/UI` | Windows, pages and Windows integration |
+| `src/Vinyl/UI` | Windows, pages, and what belongs to Windows or Linux |
 | `docs` | The website, and the pictures of this page |
 | `tests` | Tests, and `Shots`, which draws every page to `shots/app` |
-| `installer` | The Inno Setup script |
-| `tools` | Test runner, test music, packing, start and update checks, release text |
+| `installer` | The Inno Setup script, and the menu entry and update source for Linux |
+| `tools` | Test runner, test music, packing, start and update checks, the apt repository, release text |
 
 `src/Vinyl/LibVlc.props` lists the parts of LibVLC that are included. A new file type may need one more.
 
-**Where your data goes:** settings and history are in `%APPDATA%\Vinyl`, for the portable version too, and stay when you uninstall Vinyl. Favourites, play counts and equalizer settings are in `.vinyl` inside your music folder, so they move along when you sync it.
+**Where your data goes:** settings and history are in `%APPDATA%\Vinyl` (Linux: `~/.config/Vinyl`), for the portable version too, and stay when you uninstall Vinyl. Favourites, play counts and equalizer settings are in `.vinyl` inside your music folder, so they move along when you sync it.
 
-**Making a release:** put a new number in `src/Vinyl/Version.props` and push to `main`. When all tests pass, GitHub makes the release, and every Vinyl offers it as an update. Keep the names of the setups and zips: the update looks for them. If there is a `CHANGELOG.md` with a part called `## <number>`, that part becomes the text of the release. The website lists it under Changes by itself.
+**Making a release:** put a new number in `src/Vinyl/Version.props` and push to `main`. When all tests pass, GitHub makes the release, and every Vinyl offers it as an update. Keep the names of the files: the updates look for them. If there is a `CHANGELOG.md` with a part called `## <number>`, that part becomes the text of the release. The website lists it under Changes by itself.
+
+**The apt repository** is part of every release: `Packages` and `InRelease`, made by `tools/apt_repo.sh`. They are signed with a key made once by `tools/new_apt_key.sh`. Its public half is `installer/vinyl-apt.asc`, the secret half is the Actions secret `APT_KEY`. Without them there is no release.
 
 ## Made with
 

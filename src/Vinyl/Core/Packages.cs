@@ -20,7 +20,7 @@ public static class Packages
         new("TagLibSharp", "TagLibSharp", "Reads and writes tags and covers", "LGPL 2.1", "https://github.com/mono/taglib-sharp"),
         new("Avalonia.Fonts.Inter", "Inter", "The font where Segoe UI is missing", "SIL Open Font License 1.1", "https://rsms.me/inter/"),
         new("MicroCom.Runtime", "MicroCom", "Used by Avalonia to talk to Windows", "MIT", "https://github.com/kekekeks/MicroCom"),
-        new("Tmds.DBus.Protocol", "Tmds.DBus", "Used by Avalonia on Linux", "MIT", "https://github.com/tmds/Tmds.DBus"),
+        new("Tmds.DBus.Protocol", "Tmds.DBus", "Talks to the desktop on Linux", "MIT", "https://github.com/tmds/Tmds.DBus"),
         new(".NET", ".NET", "Runs the program", "MIT", "https://dotnet.microsoft.com"),
     };
 
