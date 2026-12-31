@@ -1,6 +1,6 @@
 <Project>
   <!-- The version of Vinyl: change it here, nowhere else. Shown in Settings > About, in the debug file and in the properties of Vinyl.exe. -->
   <PropertyGroup>
-    <Version>1.6.0</Version>
+    <Version>1.7.0</Version>
   </PropertyGroup>
 </Project>

@@ -40,7 +40,7 @@ VINYL_AOUT=adummy dbus-run-session -- xvfb-run -a bash "$tmp/start.sh" "$tmp" ||
 echo "== update"
 gpg --batch --quiet --passphrase '' --quick-generate-key 'Vinyl trial' rsa3072 sign never
 mkdir "$tmp/repo"; cp "$newer" "$tmp/repo/"; bash "$tools/apt_repo.sh" "$tmp/repo"
-sources() { sed "s|@URL@|file:$tmp/repo|" "$tools/../installer/vinyl.sources" | tr -d '\r'; sed 's/^$/./; s/^/ /' "$1"; }
+sources() { sed "s|@URL@|file:$tmp/repo|; s|@ARCH@|$(dpkg --print-architecture)|" "$tools/../installer/vinyl.sources" | tr -d '\r'; sed 's/^$/./; s/^/ /' "$1"; }
 only=(-o Dir::Etc::SourceList=/dev/null -o Dir::Etc::SourceParts="$tmp/parts"); mkdir "$tmp/parts"
 gpg --armor --export > "$tmp/right.asc"
 GNUPGHOME=$tmp/other; mkdir -m 700 "$GNUPGHOME"; gpg --batch --quiet --passphrase '' --quick-generate-key 'Someone else' rsa3072 sign never; gpg --armor --export > "$tmp/wrong.asc"

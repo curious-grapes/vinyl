@@ -17,6 +17,8 @@ try {
     }
     Start-Sleep 5; $p.Refresh()
     if ($p.HasExited) { throw "Vinyl ended by itself, code $($p.ExitCode)" }
+    # the message about a missing .NET is a window too, with the name of the file
+    if ($p.MainWindowTitle -eq (Split-Path $Exe -Leaf)) { throw 'Vinyl did not start: the .NET 8 Runtime for this kind of processor is missing' }
     "Window: $($p.MainWindowTitle), version $($p.MainModule.FileVersionInfo.ProductVersion)"
     $null = $p.CloseMainWindow()
     if (!$p.WaitForExit(15000)) { throw 'Vinyl did not close' }

@@ -1,7 +1,7 @@
-# Builds everything that is offered for download: a setup and a portable zip, each for x64 and x86.
+# Builds everything that is offered for download: a setup and a portable zip, each for x64, x86 and arm64.
 # Usage: powershell -File tools/package.ps1 [-Out dist] [-Version 1.5.0]      -Version is only for trying out updates.
 # Needs Inno Setup 7 (https://jrsoftware.org/isdl.php). The names have no version number, so the links in the README always work.
-param([string]$Out = 'dist', [string]$Version, [string[]]$Cpu = @('x64', 'x86'))
+param([string]$Out = 'dist', [string]$Version, [string[]]$Cpu = @('x64', 'x86', 'arm64'))
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 if (![IO.Path]::IsPathRooted($Out)) { $Out = Join-Path $repo $Out }

@@ -45,7 +45,7 @@ public class FormatTests
     public void OnlyTheNeededPartsAreThere()
     {
         var vlc = Path.Combine(AppContext.BaseDirectory, "libvlc");
-        Assert.Equal(new[] { "win-x64" }, Directory.GetDirectories(vlc).Select(Path.GetFileName));
+        Assert.Equal(new[] { "win-" + System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant() }, Directory.GetDirectories(vlc).Select(Path.GetFileName));
         Assert.InRange(Directory.GetFiles(vlc, "*_plugin.dll", SearchOption.AllDirectories).Length, 40, 70);
     }
 }

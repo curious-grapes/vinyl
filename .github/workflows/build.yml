@@ -1,4 +1,4 @@
-# Every push and pull request: build and test on Windows and Linux.
+# Every push and pull request: build and test on Windows and Linux, each on x64 and ARM.
 # A push to main with a new number in src/Vinyl/Version.props also makes a release with the setups, zips and the Linux package, once everything has passed.
 name: Build
 
@@ -15,11 +15,16 @@ concurrency:
   group: build-${{ github.ref }}
 
 jobs:
-  build:
-    runs-on: windows-latest
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: x64, os: windows-latest, cpus: "x64,x86" }
+          - { name: arm64, os: windows-11-arm, cpus: arm64 }
+    name: windows (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
-    outputs:
-      version: ${{ steps.info.outputs.version }}
     env:
       DOTNET_NOLOGO: "true"
       DOTNET_CLI_TELEMETRY_OPTOUT: "true"
@@ -28,13 +33,6 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - name: Version and release text
-        id: info
-        shell: pwsh
-        run: |
-          $v = python -I tools/release_info.py notes.md
-          if ($LASTEXITCODE) { exit 1 }
-          "version=$v" >> $env:GITHUB_OUTPUT
       - name: Tests
         shell: pwsh
         env:
@@ -43,7 +41,7 @@ jobs:
           python -m pip install --disable-pip-version-check pillow
           if ($LASTEXITCODE) { exit 1 }
           python -I tools/run_tests.py --jobs 3 --keep
-      - name: Get Inno Setup and the 32-bit .NET
+      - name: Get Inno Setup
         shell: pwsh
         run: |
           $f = "$env:RUNNER_TEMP/innosetup.exe"
@@ -51,35 +49,44 @@ jobs:
           if ((Get-FileHash $f).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'This is not the Inno Setup we know' }
           $p = Start-Process $f -ArgumentList /VERYSILENT, /SUPPRESSMSGBOXES, /NORESTART, /CURRENTUSER -Wait -PassThru
           if ($p.ExitCode) { throw "Inno Setup: code $($p.ExitCode)" }
+      - name: Get the 32-bit .NET
+        if: contains(matrix.cpus, 'x86')
+        shell: pwsh
+        run: |
           Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile "$env:RUNNER_TEMP/dotnet-install.ps1"
           & "$env:RUNNER_TEMP/dotnet-install.ps1" -Runtime dotnet -Channel 8.0 -Architecture x86 -InstallDir "${env:ProgramFiles(x86)}/dotnet" -NoPath
           "DOTNET_ROOT_X86=${env:ProgramFiles(x86)}\dotnet" >> $env:GITHUB_ENV # else the 32-bit Vinyl finds the 64-bit one
       - name: Build the setups and zips
         shell: powershell
         run: |
-          ./tools/package.ps1 -Out out
-          ./tools/package.ps1 -Out out/trial -Version 99.0.0
+          $cpus = '${{ matrix.cpus }}' -split ','
+          ./tools/package.ps1 -Out out -Cpu $cpus
+          ./tools/package.ps1 -Out out/trial -Version 99.0.0 -Cpu $cpus
       - name: Start each once
         shell: powershell
         run: |
-          ./tools/smoke.ps1 -Exe out/x64/Vinyl/Vinyl.exe
-          ./tools/smoke.ps1 -Exe out/x86/Vinyl/Vinyl.exe
+          foreach ($cpu in '${{ matrix.cpus }}' -split ',') { ./tools/smoke.ps1 -Exe out/$cpu/Vinyl/Vinyl.exe }
       - name: Update each to a trial version
         shell: powershell
         env:
           VINYL_AOUT: adummy
         run: |
-          foreach ($cpu in 'x64', 'x86') { foreach ($kind in 'setup', 'portable') { ./tools/update_test.ps1 -From out -To out/trial -Cpu $cpu -Kind $kind } }
+          foreach ($cpu in '${{ matrix.cpus }}' -split ',') { foreach ($kind in 'setup', 'portable') { ./tools/update_test.ps1 -From out -To out/trial -Cpu $cpu -Kind $kind } }
       - uses: actions/upload-artifact@v7
         with:
-          name: vinyl
-          path: |
-            out/Vinyl-*
-            notes.md
+          name: vinyl-windows-${{ matrix.name }}
+          path: out/Vinyl-*
           if-no-files-found: error
 
   linux:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: x64, os: ubuntu-latest }
+          - { name: arm64, os: ubuntu-24.04-arm }
+    name: linux (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
       DOTNET_NOLOGO: "true"
@@ -97,15 +104,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb dbus libglib2.0-bin
-          bash tools/linux_test.sh out/Vinyl-linux-x64.deb trial/Vinyl-linux-x64.deb
+          bash tools/linux_test.sh out/Vinyl-linux-${{ matrix.name }}.deb trial/Vinyl-linux-${{ matrix.name }}.deb
       - uses: actions/upload-artifact@v7
         with:
-          name: vinyl-linux
-          path: out/Vinyl-linux-x64.deb
+          name: vinyl-linux-${{ matrix.name }}
+          path: out/Vinyl-linux-${{ matrix.name }}.deb
           if-no-files-found: error
 
   release:
-    needs: [build, linux]
+    needs: [windows, linux]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -114,18 +121,19 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: vinyl
-      - uses: actions/download-artifact@v8
-        with:
-          name: vinyl-linux
+          pattern: vinyl-*
           path: out
+          merge-multiple: true
       - name: Release a new version
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: v${{ needs.build.outputs.version }}
           APT_KEY: ${{ secrets.APT_KEY }} # signs the apt repository, see tools/new_apt_key.sh
         run: |
+          TAG=v$(python3 -I tools/release_info.py notes.md)
+          for kind in setup-x64.exe setup-arm64.exe setup-x86.exe portable-x64.zip portable-arm64.zip portable-x86.zip linux-x64.deb linux-arm64.deb; do
+            if [ ! -s "out/Vinyl-$kind" ]; then echo "::error::Vinyl-$kind is missing"; exit 1; fi
+          done
           tags=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
           if grep -qxF "$TAG" <<< "$tags"; then echo "$TAG is already released"; exit 0; fi
           if [ -z "$APT_KEY" ] || [ ! -e installer/vinyl-apt.asc ]; then echo "::error::The key of the apt repository is missing. tools/new_apt_key.sh makes it."; exit 1; fi

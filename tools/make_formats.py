@@ -1,10 +1,11 @@
 """Writes a 6 second sample of every file type Vinyl plays into testdata/Formats, for FormatTests.
 Uses the full LibVLC of the NuGet package (Vinyl itself ships only the plugins in src/Vinyl/LibVlc.props).
 Usage: python -I tools/make_formats.py      (after make_testlib.py: it takes a cover from there)"""
-import concurrent.futures, ctypes as C, glob, os, sys, struct, time, math, zlib
+import concurrent.futures, ctypes as C, glob, os, sys, sysconfig, struct, time, math, zlib
 R0=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); O=os.path.join(R0,'testdata','Formats'); os.makedirs(O,exist_ok=True)
 NG=os.environ.get('NUGET_PACKAGES') or os.path.expanduser('~/.nuget/packages')
-V=os.path.normpath(sorted(glob.glob(NG+'/videolan.libvlc.windows/*/build/x64'))[-1]) # there after the first build
+CPU='arm64' if sysconfig.get_platform()=='win-arm64' else 'x64' # of this Python
+V=os.path.normpath(sorted(glob.glob(NG+'/videolan.libvlc.windows/*/build/'+CPU))[-1]) # there after the first build
 os.add_dll_directory(V); os.environ['VLC_PLUGIN_PATH']=V+'\\plugins'
 L=C.CDLL(V+'\\libvlc.dll')
 for n in 'libvlc_new libvlc_media_new_path libvlc_media_player_new_from_media'.split(): getattr(L,n).restype=C.c_void_p

@@ -2,5 +2,5 @@
 Types: deb
 URIs: @URL@
 Suites: ./
-Architectures: amd64
+Architectures: @ARCH@
 Signed-By:

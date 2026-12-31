@@ -36,6 +36,8 @@ public class UpdateTests
         Assert.Null(Read(Answer("v9.1.0", "sha256:" + Sum, name: "Vinyl-setup-x86.exe")));
         Assert.Equal("Vinyl-setup-x64.exe", Updater.FileName(true, Architecture.X64));
         Assert.Equal("Vinyl-setup-x86.exe", Updater.FileName(true, Architecture.X86));
+        Assert.Equal("Vinyl-setup-arm64.exe", Updater.FileName(true, Architecture.Arm64));
+        Assert.Equal("Vinyl-portable-arm64.zip", Updater.FileName(false, Architecture.Arm64));
         Assert.Equal("Vinyl-portable-x64.zip", Updater.FileName(false, Architecture.X64));
         Assert.Equal("Vinyl-portable-x86.zip", Updater.FileName(false, Architecture.X86));
     }

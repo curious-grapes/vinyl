@@ -23,14 +23,16 @@ tabs.forEach((t, i) => {
 show(tabs[0]);
 
 // ------------------------------------------------------------ the download that fits
-/** "win64", "win32", "linux", "mac" or "other" (phones, tablets and everything unknown). hints: what Chrome and Edge tell about the processor. */
+/** "win64", "win32", "win-arm", "linux", "linux-arm", "mac" or "other" (phones, tablets and everything unknown). hints: what Chrome and Edge tell about the processor. */
 function system(ua, touch, hints) {
   if (/Android|iPhone|iPad|iPod|Mobile/.test(ua) || (/Macintosh/.test(ua) && touch > 1)) return 'other'; // iPads say they are a Mac
+  const arm = hints && hints.architecture === 'arm';
   if (/Windows NT/.test(ua)) {
+    if (arm) return 'win-arm'; // the text of the browser itself says x64 there
     if (hints && hints.bitness) return hints.bitness === '32' && !hints.wow64 ? 'win32' : 'win64';
     return /Win64|WOW64|x64|ARM64/.test(ua) ? 'win64' : 'win32';
   }
-  return /Macintosh/.test(ua) ? 'mac' : /Linux|X11/.test(ua) && !/CrOS/.test(ua) ? 'linux' : 'other';
+  return /Macintosh/.test(ua) ? 'mac' : /Linux|X11/.test(ua) && !/CrOS/.test(ua) ? (arm ? hints.bitness !== '32' : /aarch64|arm64/i.test(ua)) ? 'linux-arm' : 'linux' : 'other';
 }
 
 /** Without a call the page offers the x64 installer, which is also right for phones. */
@@ -40,9 +42,13 @@ function offer(sys) {
     get.href = get.href.replace('x64', 'x86'); get.textContent = 'Download for 32-bit Windows';
     document.getElementById('which').textContent = 'This computer seems to have 32-bit Windows. Take the x86 installer.';
   }
-  if (sys === 'linux') {
-    get.href = get.href.replace('setup-x64.exe', 'linux-x64.deb'); get.textContent = 'Download for Linux';
-    document.getElementById('which').textContent = 'This computer seems to have Linux. Take the Linux package, if yours can install .deb files.';
+  if (sys === 'win-arm') {
+    get.href = get.href.replace('x64', 'arm64'); get.textContent = 'Download for Windows on ARM';
+    document.getElementById('which').textContent = 'This computer seems to have Windows on ARM. Take the arm64 installer.';
+  }
+  if (sys === 'linux' || sys === 'linux-arm') {
+    get.href = get.href.replace('setup-x64.exe', sys === 'linux' ? 'linux-x64.deb' : 'linux-arm64.deb'); get.textContent = 'Download for Linux';
+    document.getElementById('which').textContent = 'This computer seems to have Linux. Take the ' + (sys === 'linux' ? 'x64' : 'arm64') + ' Linux package, if yours can install .deb files.';
   }
   if (sys === 'mac') {
     const note = document.getElementById('fits');
@@ -50,7 +56,7 @@ function offer(sys) {
   }
 }
 const about = navigator.userAgentData;
-(about && about.getHighEntropyValues ? about.getHighEntropyValues(['bitness', 'wow64']).catch(() => null) : Promise.resolve(null))
+(about && about.getHighEntropyValues ? about.getHighEntropyValues(['architecture', 'bitness', 'wow64']).catch(() => null) : Promise.resolve(null))
   .then(hints => offer(system(navigator.userAgent, navigator.maxTouchPoints, hints)));
 
 // ------------------------------------------------------------ versions

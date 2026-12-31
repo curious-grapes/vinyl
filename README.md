@@ -52,13 +52,13 @@ Browse your music by folder, album or song on Windows and Linux. Flip through co
 
 ### Windows
 
-| | Most computers (x64) | 32-bit Windows (x86) |
-| --- | --- | --- |
-| **Installer** | [Vinyl-setup-x64.exe](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x64.exe) | [Vinyl-setup-x86.exe](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x86.exe) |
-| **Portable** | [Vinyl-portable-x64.zip](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-portable-x64.zip) | [Vinyl-portable-x86.zip](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-portable-x86.zip) |
-| **.NET 8 Runtime** | [Download from Microsoft](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x64.exe) | [Download from Microsoft](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x86.exe) |
+| | Most computers (x64) | ARM (arm64) | 32-bit Windows (x86) |
+| --- | --- | --- | --- |
+| **Installer** | [Vinyl-setup-x64.exe](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x64.exe) | [Vinyl-setup-arm64.exe](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-arm64.exe) | [Vinyl-setup-x86.exe](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-setup-x86.exe) |
+| **Portable** | [Vinyl-portable-x64.zip](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-portable-x64.zip) | [Vinyl-portable-arm64.zip](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-portable-arm64.zip) | [Vinyl-portable-x86.zip](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-portable-x86.zip) |
+| **.NET 8 Runtime** | [Download from Microsoft](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x64.exe) | [Download from Microsoft](https://aka.ms/dotnet/8.0/dotnet-runtime-win-arm64.exe) | [Download from Microsoft](https://aka.ms/dotnet/8.0/dotnet-runtime-win-x86.exe) |
 
-For Windows 10 and 11. Not sure which one? Take the x64 installer.
+For Windows 10 and 11. Not sure which one? Take the x64 installer. ARM is for computers with a Snapdragon or another ARM processor.
 
 - **Installer:** run it. It needs no administrator rights, adds Vinyl to the Start menu and tells you if the .NET 8 Runtime is missing.
 - **Portable:** install the .NET 8 Runtime if you don't have it, unpack the zip anywhere you can write and start `Vinyl.exe`.
@@ -69,7 +69,10 @@ Then choose your music folder in **Settings → Library**. Windows may warn abou
 
 ### Linux
 
-For Debian 12, Ubuntu 22.04, Mint 21 or newer, on x64. Download [Vinyl-linux-x64.deb](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-linux-x64.deb), then install it from the folder it is in:
+For Debian 12, Ubuntu 22.04, Mint 21 or newer. Download the package, then install it from the folder it is in:
+
+- [Vinyl-linux-x64.deb](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-linux-x64.deb) for most computers
+- [Vinyl-linux-arm64.deb](https://github.com/curious-grapes/vinyl/releases/latest/download/Vinyl-linux-arm64.deb) for 64-bit ARM, such as a Raspberry Pi with the 64-bit system
 
 ```bash
 sudo apt install ./Vinyl-linux-x64.deb
@@ -124,7 +127,7 @@ You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). The
 ```powershell
 dotnet run --project src/Vinyl                                  # start it
 dotnet run --project src/Vinyl -- --library "D:\Music"          # with another music folder
-dotnet build src/Vinyl -c Release -o dist/Vinyl                 # build the program (-r win-x86 for 32-bit, -r linux-x64 for Linux)
+dotnet build src/Vinyl -c Release -o dist/Vinyl                 # build the program (-r win-x86, win-arm64, linux-x64 or linux-arm64 for others)
 
 python -m pip install pillow
 python tools/run_tests.py                                       # all tests
@@ -132,7 +135,7 @@ python tools/run_tests.py                                       # all tests
 
 `tools/package.ps1` builds the setups and zips into `dist`. It needs [Inno Setup 7](https://jrsoftware.org/isdl.php). `tools/update_test.ps1` updates a real Vinyl from one version to another; how to use it is at its top.
 
-On Linux, `bash tools/package_deb.sh` builds the `.deb`, and `tools/linux_test.sh` installs, starts, updates and removes one.
+On Linux, `bash tools/package_deb.sh` builds the `.deb` for the processor of that computer (`CPU=arm64` or `CPU=x64` in front of it for another), and `tools/linux_test.sh` installs, starts, updates and removes one.
 
 The tests make their own music library, play it, and delete it afterwards. `--keep` leaves it in `testdata`, which is useful for trying things out:
 

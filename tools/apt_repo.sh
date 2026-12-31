@@ -13,7 +13,7 @@ Origin: Vinyl
 Label: Vinyl
 Suite: stable
 Date: $(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S UTC')
-Architectures: amd64
+Architectures: $(sed -n "s/^Architecture: //p" Packages | sort -u | xargs)
 Description: Vinyl, https://github.com/curious-grapes/vinyl
 SHA256:
  $(sha256sum Packages | cut -d' ' -f1) $(stat -c %s Packages) Packages

@@ -1,9 +1,9 @@
 # Updates a real Vinyl to a trial version by pressing the button in its title bar, and checks what is there afterwards.
 # Usage:  powershell -File tools/package.ps1 -Out dist                               the version to start from
 #         powershell -File tools/package.ps1 -Out dist\trial -Version 99.0.0         the version to update to
-#         powershell -File tools/update_test.ps1 -From dist -To dist\trial [-Kind portable] [-Cpu x86]
+#         powershell -File tools/update_test.ps1 -From dist -To dist\trial [-Kind portable] [-Cpu x86 or arm64]
 # Everything happens in a temporary folder with its own settings. Kind "setup" installs Vinyl for a moment, so it stops when you have it installed.
-param([Parameter(Mandatory)][string]$From, [Parameter(Mandatory)][string]$To, [ValidateSet('setup', 'portable')][string]$Kind = 'setup', [ValidateSet('x64', 'x86')][string]$Cpu = 'x64', [string]$Shot)
+param([Parameter(Mandatory)][string]$From, [Parameter(Mandatory)][string]$To, [ValidateSet('setup', 'portable')][string]$Kind = 'setup', [ValidateSet('x64', 'x86', 'arm64')][string]$Cpu = 'x64', [string]$Shot)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $From = (Resolve-Path $From).Path; $To = (Resolve-Path $To).Path

@@ -2,12 +2,12 @@
 ; It installs for one user, so it needs no administrator. Vinyl runs it again, silently, to update itself (Core/Updater.cs):
 ;   /SILENT /DIR=<folder> /UPDATEPID=<process to wait for> /UPDATEARGS=<file with the arguments Vinyl was started with>
 
-#if Cpu != "x64" && Cpu != "x86"
-  #error Cpu has to be x64 or x86
+#if Cpu != "x64" && Cpu != "x86" && Cpu != "arm64"
+  #error Cpu has to be x64, x86 or arm64
 #endif
 
 [Setup]
-; the same for x64 and x86: one replaces the other. Never change it, or updates install a second Vinyl.
+; the same for x64, x86 and arm64: one replaces the other. Never change it, or updates install a second Vinyl.
 AppId={{9E0B8C53-6D0F-4C0E-9B57-3B1F6C7D2A41}
 AppName=Vinyl
 AppVersion={#Version}
@@ -25,6 +25,9 @@ MinVersion=10.0
 #if Cpu == "x64"
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+#elif Cpu == "arm64"
+ArchitecturesAllowed=arm64
+ArchitecturesInstallIn64BitMode=arm64
 #endif
 WizardStyle=modern dynamic
 SetupIconFile=..\src\Vinyl\vinyl.ico
@@ -78,6 +81,10 @@ var
 begin
   Result := RegQueryStringValue(HKLM32, 'SOFTWARE\dotnet\Setup\InstalledVersions\{#Cpu}', 'InstallLocation', Dir) and HasRuntime(Dir);
 #if Cpu == "x64"
+  { on ARM the folder "dotnet" is the ARM one }
+  if IsArm64 then Dir := '{commonpf64}\dotnet\x64' else Dir := '{commonpf64}\dotnet';
+  Result := Result or HasRuntime(ExpandConstant(Dir));
+#elif Cpu == "arm64"
   Result := Result or HasRuntime(ExpandConstant('{commonpf64}\dotnet'));
 #else
   Result := Result or HasRuntime(ExpandConstant('{commonpf32}\dotnet'));

@@ -14,19 +14,24 @@
     <RootNamespace>Vinyl</RootNamespace>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- 64-bit Windows, or another system with "-r win-x86" or "-r linux-x64". Leaves out the files for the others.
+    <!-- Windows with the processor of this computer, or another system with "-r win-x86", "-r win-arm64", "-r linux-x64" or "-r linux-arm64". Leaves out the files for the others.
          On Windows it uses the .NET 8 of the computer. Linux distributions often have none, so there .NET is included. -->
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)' == 'Arm64'">win-arm64</RuntimeIdentifier>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
-    <RuntimeIdentifiers Condition="$(RuntimeIdentifier.StartsWith('win'))">win-x64;win-x86</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="$(RuntimeIdentifier.StartsWith('win'))">win-x64;win-x86;win-arm64</RuntimeIdentifiers>
     <IntermediateOutputPath Condition="'$(RuntimeIdentifier)' == 'win-x86'">obj\x86\$(Configuration)\</IntermediateOutputPath>
+    <IntermediateOutputPath Condition="'$(RuntimeIdentifier)' == 'win-arm64'">obj\arm64\$(Configuration)\</IntermediateOutputPath>
     <IntermediateOutputPath Condition="'$(RuntimeIdentifier)' == 'linux-x64'">obj\linux\$(Configuration)\</IntermediateOutputPath>
+    <IntermediateOutputPath Condition="'$(RuntimeIdentifier)' == 'linux-arm64'">obj\linux-arm64\$(Configuration)\</IntermediateOutputPath>
     <SelfContained>false</SelfContained>
-    <SelfContained Condition="'$(RuntimeIdentifier)' == 'linux-x64'">true</SelfContained>
+    <SelfContained Condition="$(RuntimeIdentifier.StartsWith('linux'))">true</SelfContained>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <VlcWindowsX64Enabled>false</VlcWindowsX64Enabled>
     <VlcWindowsX64Enabled Condition="'$(RuntimeIdentifier)' == 'win-x64'">true</VlcWindowsX64Enabled>
     <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
     <VlcWindowsX86Enabled Condition="'$(RuntimeIdentifier)' == 'win-x86'">true</VlcWindowsX86Enabled>
+    <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>
+    <VlcWindowsArm64Enabled Condition="'$(RuntimeIdentifier)' == 'win-arm64'">true</VlcWindowsArm64Enabled>
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
@@ -36,8 +41,8 @@
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
-    <PackageReference Include="LibVLCSharp" Version="3.9.1" />
-    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.21" Condition="$(RuntimeIdentifier.StartsWith('win'))" />
+    <PackageReference Include="LibVLCSharp" Version="3.10.2" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" Condition="$(RuntimeIdentifier.StartsWith('win'))" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
   </ItemGroup>
 </Project>

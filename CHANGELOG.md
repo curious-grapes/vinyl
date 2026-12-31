@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+- Vinyl for ARM: an installer and a portable version for Windows on ARM, and a .deb package for 64-bit ARM Linux, such as a Raspberry Pi with the 64-bit system.
+- Windows: LibVLC, which plays the sound, is updated from 3.0.21 to 3.0.24.
+- The x64 installer notices when a computer with an ARM processor has only the ARM version of .NET, and offers the right one.
+
 ## 1.6.0
 
 - The first version for Linux: a .deb package for Debian, Ubuntu, Mint and systems made from them (x64). After installing it once, new versions come together with the updates of the system.

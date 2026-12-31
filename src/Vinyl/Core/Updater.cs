@@ -49,7 +49,7 @@ public static class Updater
         return Read(await http.GetStringAsync(Question, wait.Token), Mine, FileName(Installed, RuntimeInformation.ProcessArchitecture), Trial == null ? Site : "");
     }
 
-    public static string FileName(bool installed, Architecture cpu) => (installed ? "Vinyl-setup-" : "Vinyl-portable-") + (cpu == Architecture.X86 ? "x86" : "x64") + (installed ? ".exe" : ".zip");
+    public static string FileName(bool installed, Architecture cpu) => (installed ? "Vinyl-setup-" : "Vinyl-portable-") + (cpu switch { Architecture.X86 => "x86", Architecture.Arm64 => "arm64", _ => "x64" }) + (installed ? ".exe" : ".zip");
 
     /// <summary>GitHub's answer about the latest release. Null when it isn't newer, or has no such file with a checksum on this site.</summary>
     public static NewVersion? Read(string json, Version mine, string file, string site)

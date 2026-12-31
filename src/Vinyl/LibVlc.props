@@ -17,5 +17,6 @@
     <VlcWindowsX64IncludeFiles Include="libvlc.dll;libvlccore.dll" />
     <VlcWindowsX64IncludeFiles Include="@(VlcPlugin->'plugins\%(RelativeDir)lib%(Filename)_plugin.dll')" />
     <VlcWindowsX86IncludeFiles Include="@(VlcWindowsX64IncludeFiles)" />
+    <VlcWindowsArm64IncludeFiles Include="@(VlcWindowsX64IncludeFiles)" />
   </ItemGroup>
 </Project>
